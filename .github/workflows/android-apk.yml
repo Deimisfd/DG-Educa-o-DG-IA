@@ -1,4 +1,4 @@
-name: AURA Aprender - validar e compilar APK
+name: Aura Script - validar e compilar APK
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ on:
       - main
 
 concurrency:
-  group: aura-aprender-android-${{ github.ref }}
+  group: aura-script-android-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -66,18 +66,18 @@ jobs:
       - name: Conferir APK gerado
         run: test -s android/app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Publicar AURA-Aprender.apk na raiz pública do repositório
+      - name: Publicar Aura-Script.apk na raiz pública do repositório
         run: |
           mkdir -p public/download
-          cp android/app/build/outputs/apk/debug/app-debug.apk public/download/AURA-Aprender.apk
-          test -s public/download/AURA-Aprender.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk public/download/Aura-Script.apk
+          test -s public/download/Aura-Script.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm -f public/download/DG-Aprender.apk public/download/Script-DG.apk
-          git add -A public/download/AURA-Aprender.apk public/download/DG-Aprender.apk public/download/Script-DG.apk
+          git add -A public/download/Aura-Script.apk public/download/DG-Aprender.apk public/download/Script-DG.apk
           if git diff --cached --quiet; then
             echo "O APK gerado não apresentou alterações para publicar."
           else
-            git commit -m "Publish latest AURA Aprender APK [skip ci]"
+            git commit -m "Publish latest Aura Script APK [skip ci]"
             git push origin HEAD:main
           fi
