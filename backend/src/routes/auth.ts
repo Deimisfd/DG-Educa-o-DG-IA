@@ -34,12 +34,13 @@ authRouter.post('/login', async (req, res, next) => {
       where: { role: parsed.data.role, active: true },
       select: {
         id: true, name: true, email: true, ra: true,
-        loginIdentifier: true, passwordHash: true, role: true, active: true
+        loginIdentifier: true, passwordHash: true, role: true, active: true,
+        student: { select: { registrationCode: true } }
       }
     });
     const matches = candidates.filter(user =>
       normalizeIdentifier(user.loginIdentifier) === normalizedInput ||
-      (parsed.data.role === 'STUDENT' && user.ra !== null && normalizeIdentifier(user.ra) === normalizedInput)
+      (parsed.data.role === 'STUDENT' && ((user.ra !== null && normalizeIdentifier(user.ra) === normalizedInput) || (user.student?.registrationCode !== null && user.student?.registrationCode !== undefined && normalizeIdentifier(user.student.registrationCode) === normalizedInput)))
     );
 
     if (matches.length > 1) {
