@@ -7,13 +7,13 @@ import { prisma } from '../server.js';
 import { requireAuth } from '../middleware/auth.js';
 
 export const authRouter = Router();
-const loginSchema = z.object({ ra: z.string().trim().min(1).max(40), password: z.string().min(1).max(200) });
+const loginSchema = z.object({ identifier: z.string().trim().min(1).max(500), role: z.enum(['STUDENT','TEACHER','STAFF','ADMIN','GUARDIAN']), password: z.string().min(1).max(200) });
 
 authRouter.post('/login', async (req, res, next) => {
   try {
     const parsed = loginSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ error: 'Informe RA e senha.' });
-    const user = await prisma.user.findUnique({ where: { ra: parsed.data.ra } });
+    if (!parsed.success) return res.status(400).json({ error: 'Informe o identificador e a senha.' });
+    const user = await prisma.user.findUnique({ where: { role_loginIdentifier: { role: parsed.data.role, loginIdentifier: parsed.data.identifier } } });
     if (!user || !user.active || !(await bcrypt.compare(parsed.data.password, user.passwordHash))) {
       return res.status(401).json({ error: 'Credenciais inválidas.' });
     }
