@@ -8,45 +8,15 @@ schoolRouter.use(requireAuth);
 
 async function studentCanSee(userId: string, studentUserId: string) {
   if (userId === studentUserId) return true;
-      const guardian = await prisma.guardianProfile.findUnique({
-        where: { userId: user.id },
-        include: {
-          students: {
-            include: {
-              student: {
-                include: {
-                  enrollments: {
-                    include: {
-                      schoolClass: {
-                        include: { activities: true }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      });
-        where: { userId: user.id },
-        include: {
-          students: {
-            include: {
-              student: {
-                include: {
-                  enrollments: {
-                    include: {
-                      schoolClass: { include: { activities: true } }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      });
+  const guardian = await prisma.guardianProfile.findUnique({
+    where: { userId },
+    include: { students: { include: { student: true } } }
+  });
   if (guardian?.students.some((link) => link.student.userId === studentUserId)) return true;
-  const teacher = await prisma.teacherProfile.findUnique({ where: { userId }, include: { classes: { include: { students: { include: { student: true } } } } } });
+  const teacher = await prisma.teacherProfile.findUnique({
+    where: { userId },
+    include: { classes: { include: { students: { include: { student: true } } } } }
+  });
   if (teacher?.classes.some((schoolClass) => schoolClass.students.some((enrollment) => enrollment.student.userId === studentUserId))) return true;
   return false;
 }
@@ -73,7 +43,24 @@ schoolRouter.get('/activities', async (req, res, next) => {
       : null;
     if (profile) return res.json({ activities: profile.enrollments.flatMap((e) => e.schoolClass.activities.filter((a) => a.status === 'PUBLISHED')) });
     if (user.role === 'GUARDIAN') {
-      const guardian = await prisma.guardianProfile.findUnique({ where: { userId: user.id }, include: { students: { include: { student: { include: { enrollments: { include: { schoolClass: { include: { activities: true } } } } } } } } });
+      const guardian = await prisma.guardianProfile.findUnique({
+        where: { userId: user.id },
+        include: {
+          students: {
+            include: {
+              student: {
+                include: {
+                  enrollments: {
+                    include: {
+                      schoolClass: { include: { activities: true } }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      });
       const activities = guardian?.students.flatMap((l) => l.student.enrollments.flatMap((e) => e.schoolClass.activities.filter((a) => a.status === 'PUBLISHED'))) ?? [];
       return res.json({ activities });
     }
