@@ -16,3 +16,18 @@
 .connected-user{display:grid;gap:5px;padding:0 10px 20px;color:#e4efff;font-size:12px;overflow-wrap:anywhere}.connected-user small{color:#8fa7c8;font-size:10px}
 .logout:disabled{opacity:.5}
 @media(max-width:480px){.auth-card{padding:22px 18px}.auth-roles{grid-template-columns:repeat(2,1fr)}.auth-card h1{font-size:23px}}
+
+.platforms-panel{min-height:unset}
+.platforms-heading h2{font:800 22px Manrope;margin:6px 0}
+.platforms-heading .muted{max-width:720px}
+.official-portal-button{display:inline-flex;align-items:center;gap:9px;margin:8px 0 22px;padding:12px 16px;border-radius:11px;background:linear-gradient(100deg,#2389ce,#5367e8);color:#fff;text-decoration:none;font-size:12px;font-weight:700}
+.platform-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.platform-card{display:flex;flex-direction:column;align-items:flex-start;min-height:168px;padding:16px;background:#0a1a34;border:1px solid #243e64;border-radius:13px}
+.platform-card-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#16385e;color:#83d5ff}
+.platform-card h3{font:700 14px Manrope;margin:12px 0 5px;color:#eaf1ff}
+.platform-card p{font-size:11px;line-height:1.5;color:#9bb0cf;margin:0 0 8px}
+.platform-card small{font-size:10px;line-height:1.45;color:#7f9bc1}
+.platform-access{margin-top:auto;padding-top:12px;font-size:9px;letter-spacing:.4px;color:#7bd4bb}
+.platforms-note{margin:20px 0 0;padding:13px;border-radius:10px;background:#102747;color:#9bb0cf;font-size:10px;line-height:1.6}
+@media(max-width:900px){.platform-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.platform-grid{grid-template-columns:1fr}.platform-card{min-height:145px}}
