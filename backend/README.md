@@ -1,12 +1,13 @@
-# AURA Aprender API
+# Aura Script API
 
-API privada da plataforma, construída com Node.js, Express, TypeScript, Prisma e PostgreSQL.
+API do Aura Script, construída com Node.js, Express, TypeScript, Prisma e PostgreSQL.
 
 ## Configuração local
 
 1. Instale Node.js 20+ e PostgreSQL.
-2. Copie `.env.example` para `.env` e configure `DATABASE_URL`, `JWT_SECRET` (mínimo de 32 caracteres) e `CORS_ORIGIN`.
-3. Instale dependências e gere o cliente Prisma:
+2. Copie `.env.example` para `.env`.
+3. Configure `DATABASE_URL`, `JWT_SECRET` (com pelo menos 32 caracteres) e `CORS_ORIGIN`.
+4. Instale dependências e gere o cliente Prisma:
 
 ```bash
 npm install
@@ -15,34 +16,48 @@ npx prisma db push
 npm run dev
 ```
 
-Para produção, configure a conexão PostgreSQL e segredos no painel do provedor de hospedagem. Aplique mudanças de esquema por migrações revisadas; não use credenciais reais no Git.
+Para produção, configure os valores privados no provedor de hospedagem. Revise o esquema e use migrações controladas antes de aplicar mudanças em um banco com dados existentes. Não publique credenciais no Git.
 
-## Rotas disponíveis nesta base
+## Rotas implementadas nesta versão
 
-- `GET /health`
-- `POST /api/auth/login` (RA e senha; não usa e-mail como identificador de login)
-- `POST /api/auth/logout`
-- `GET /api/auth/me`
-- `GET /api/activities`
-- `POST /api/activities` (professor/administrador)
-- `GET /api/students/:studentUserId/grades`
-- `POST /api/students/:studentUserId/grades` (professor/administrador)
-- `GET /api/calendar`
+| Método | Rota | Finalidade |
+|---|---|---|
+| GET | `/health` | Verificação básica da API |
+| POST | `/api/auth/login` | Login por identificador, perfil e senha |
+| POST | `/api/auth/logout` | Revogação da sessão atual |
+| GET | `/api/auth/me` | Consulta do usuário autenticado |
+| GET | `/api/activities` | Consulta de atividades conforme permissões |
+| POST | `/api/activities` | Criação de atividade por professor ou administrador |
+| GET | `/api/students/:studentUserId/grades` | Consulta de notas com verificação de acesso |
+| POST | `/api/students/:studentUserId/grades` | Registro de nota por professor ou administrador |
+| GET | `/api/calendar` | Consulta de eventos do calendário |
 
 As rotas protegidas exigem `Authorization: Bearer <token>`.
 
-## Segurança e estado
+## Identificadores e perfis
 
-- Senhas são verificadas com hash bcrypt.
-- Sessões têm validade limitada e podem ser revogadas no logout.
-- A autorização é verificada no servidor, não apenas na interface.
-- Professor tem validação de turma atribuída; responsável depende de vínculo explícito.
-- Servidores devem receber permissões específicas antes do uso institucional.
-- O esquema ainda precisa de revisão de segurança, testes automatizados, política de retenção, auditoria e configuração do provedor antes de armazenar dados reais de estudantes.
+A interface solicita RA para estudante e RG para professor, responsável, gestor e administrador. A API recebe o identificador no campo `identifier`, juntamente com `role` e `password`, e procura o cadastro pela combinação de perfil e `loginIdentifier`.
 
-**Importante:** criar estes arquivos não cria por si só um banco hospedado nem contas reais. O serviço PostgreSQL e as variáveis privadas precisam ser provisionados pelo responsável pela implantação. Não use dados pessoais reais de alunos até concluir essa etapa e obter as autorizações necessárias.
+O campo `loginIdentifier` precisa ser preenchido corretamente no banco para cada conta. A API não valida, por si só, se o valor informado é um RA ou RG válido emitido por uma instituição. O e-mail é um dado de cadastro/contato e não é usado como identificador nessa rota de login.
 
+## Segurança implementada e pendências
 
-## Identificador de acesso
+- Senhas são comparadas com hash bcrypt.
+- Tokens têm validade de sete dias e são associados a sessões armazenadas no banco.
+- O logout remove a sessão correspondente.
+- Rotas escolares exigem autenticação e aplicam verificações de perfil e vínculos.
+- Professor só pode criar atividades para turmas atribuídas.
+- Acesso de responsável depende de vínculo explícito com estudante.
+- Acesso de gestor (perfil `STAFF`) a atividades, notas e calendário depende das permissões registradas no perfil.
 
-O login usa o campo `ra` exclusivo de cada conta, armazenado em `User.ra` e protegido por restrição de unicidade no banco. O campo de e-mail permanece como dado de cadastro/contato, mas não é solicitado na tela de login. Ao aplicar a alteração em um banco já existente, é necessário preencher um RA único para cada conta antes de tornar a coluna obrigatória e executar a migração Prisma revisada. Não invente RAs nem reutilize o mesmo RA em contas diferentes.
+Antes de armazenar dados reais de estudantes, ainda são necessários testes automatizados e de segurança, revisão das regras de autorização, política de retenção, auditoria, migrações versionadas e configuração segura do ambiente de produção.
+
+## Funcionalidades ainda não implementadas
+
+Não há nesta versão rotas de cadastro/gestão de usuários, criação de turmas e matrículas, envio de entregas de atividades, manutenção de eventos do calendário ou biblioteca de livros. Embora existam modelos de dados relacionados a algumas dessas áreas, os modelos não significam que exista uma API ou interface funcional para administrá-los.
+
+A AURA IA também não possui integração com um provedor de IA nesta versão.
+
+## Implantação
+
+A presença do código no GitHub não cria automaticamente banco de dados, contas de usuários nem API hospedada. O responsável pela implantação deve provisionar o PostgreSQL, aplicar o esquema de forma revisada, hospedar a API e configurar as variáveis privadas do ambiente. Não use dados reais até concluir as autorizações e os controles de segurança necessários.
