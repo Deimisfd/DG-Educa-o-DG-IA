@@ -65,6 +65,33 @@ O backend utiliza Node.js, Express, TypeScript, Prisma e PostgreSQL. As rotas im
 
 As rotas protegidas usam token Bearer. A autorização depende do perfil e, quando aplicável, de vínculos com turmas, alunos ou permissões cadastradas.
 
+## Catálogo de plataformas educacionais oficiais
+
+A área **Plataformas** do aplicativo organiza atalhos e informações sobre recursos da rede estadual de São Paulo. A lista abaixo foi baseada no Documento Orientador de Plataformas Educacionais da Seduc-SP (fevereiro de 2026) e nas páginas oficiais de atendimento:
+
+- Tarefa SP
+- Materiais Digitais
+- Redação Paulista
+- Prova Paulista
+- Plataformas de Aprendizagem
+- Speak
+- Leia SP
+- Matific
+- Robótica (MakeCode)
+- Altura
+- Khan Academy
+- Prepara SP
+- Projeto de Empreendedorismo
+- Prontos pro Mundo
+- Elefante Letrado
+
+A disponibilidade varia por série, turma, etapa e critérios de elegibilidade. O aplicativo também apresenta um atalho para o portal oficial: https://saladofuturo.educacao.sp.gov.br/. Os cartões são um catálogo de navegação; não representam integração técnica com os sistemas da Seduc-SP, não importam notas ou presença e não substituem a autenticação oficial.
+
+Fontes oficiais consultadas:
+- Documento Orientador de Plataformas Educacionais (Seduc-SP, fevereiro de 2026): https://midiasstoragesec.blob.core.windows.net/001/2026/02/plataformas-educacionais-speak-1.pdf
+- Portal de Atendimento da Seduc-SP — disponibilidade e funções da Sala do Futuro: https://atendimento.educacao.sp.gov.br/knowledgebase/article/SED-11146/pt-br
+- Portal de Atendimento da Seduc-SP — visão pedagógica e administrativa: https://atendimento.educacao.sp.gov.br/knowledgebase/article/SED-11382/pt-br
+
 ## O que ainda não está disponível
 
 - **Produção:** não há confirmação de banco PostgreSQL hospedado nem de API publicada em produção.
