@@ -1,5 +1,7 @@
 # Aura Script
 
+> **Versão atual: 1.0.8** — A página inicial do aplicativo agora apresenta um aviso de atualização com link para este README. A versão 1.0.8 também documenta a configuração explícita do endereço HTTPS da API e informa quando a sessão não é retornada corretamente.
+
 Plataforma educacional com interface web responsiva e aplicativo Android. O projeto reúne cinco perfis de acesso: estudante, professor, responsável, gestor e administrador.
 
 ## Identidade do projeto
@@ -140,3 +142,9 @@ Não publique senhas, tokens, chaves de API ou dados pessoais reais de estudante
 - A URL da API deve ser configurada pela instituição em `VITE_API_URL` (HTTPS) durante a compilação ou por `window.__AURA_CONFIG__.apiBaseUrl` antes do aplicativo iniciar.
 - Sem uma URL válida, o app informa que o servidor não está configurado; se a resposta não contiver `token` e `user`, informa que o endpoint não é a API de autenticação esperada.
 - Esta alteração corrige a seleção/diagnóstico do endpoint no cliente. Não implanta por si só a API nem cria banco, contas ou credenciais. A produção só funcionará após hospedar a API, provisionar PostgreSQL, configurar `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN` e apontar `VITE_API_URL` para a URL pública correta. Apenas contas ativas cadastradas com senha válida podem entrar.
+
+
+### Atualização 1.0.8 — aviso na página inicial
+- A tela inicial autenticada exibe um resumo da atualização atual e um link direto para este README.
+- O aviso esclarece que a URL HTTPS da API deve ser configurada pela instituição.
+- O aviso não afirma que o back-end já está hospedado: autenticação real depende da implantação da API, do PostgreSQL, das variáveis privadas e de contas institucionais ativas.
