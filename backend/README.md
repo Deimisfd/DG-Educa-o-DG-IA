@@ -1,4 +1,4 @@
-# DG Educação API
+# AURA Aprender API
 
 API privada da plataforma, construída com Node.js, Express, TypeScript, Prisma e PostgreSQL.
 
@@ -20,7 +20,7 @@ Para produção, configure a conexão PostgreSQL e segredos no painel do provedo
 ## Rotas disponíveis nesta base
 
 - `GET /health`
-- `POST /api/auth/login`
+- `POST /api/auth/login` (RA e senha; não usa e-mail como identificador de login)
 - `POST /api/auth/logout`
 - `GET /api/auth/me`
 - `GET /api/activities`
@@ -41,3 +41,8 @@ As rotas protegidas exigem `Authorization: Bearer <token>`.
 - O esquema ainda precisa de revisão de segurança, testes automatizados, política de retenção, auditoria e configuração do provedor antes de armazenar dados reais de estudantes.
 
 **Importante:** criar estes arquivos não cria por si só um banco hospedado nem contas reais. O serviço PostgreSQL e as variáveis privadas precisam ser provisionados pelo responsável pela implantação. Não use dados pessoais reais de alunos até concluir essa etapa e obter as autorizações necessárias.
+
+
+## Identificador de acesso
+
+O login usa o campo `ra` exclusivo de cada conta, armazenado em `User.ra` e protegido por restrição de unicidade no banco. O campo de e-mail permanece como dado de cadastro/contato, mas não é solicitado na tela de login. Ao aplicar a alteração em um banco já existente, é necessário preencher um RA único para cada conta antes de tornar a coluna obrigatória e executar a migração Prisma revisada. Não invente RAs nem reutilize o mesmo RA em contas diferentes.
