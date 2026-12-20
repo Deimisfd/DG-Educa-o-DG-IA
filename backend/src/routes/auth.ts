@@ -17,7 +17,9 @@ function normalizeIdentifier(value: string) {
 const loginSchema = z.object({
   identifier: z.string().trim().min(1).max(500),
   role: z.enum(['STUDENT', 'TEACHER', 'STAFF', 'ADMIN', 'GUARDIAN']),
-  stateUf: z.enum(['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO']).optional(),
+  // A UF é obrigatória e limitada às 27 siglas oficiais; não substitui a conferência cadastral do documento.
+
+  stateUf: z.enum(['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO']),
   password: z.string().min(1).max(200)
 });
 
