@@ -16,7 +16,7 @@ A tela de acesso não deve iniciar uma sessão de demonstração nem preencher a
 
 **[Abrir o repositório Aura Script](https://github.com/Deimisfd/DG-Educa-o-DG-IA)**
 
-**[Baixar o APK Android](https://raw.githubusercontent.com/Deimisfd/DG-Educa-o-DG-IA/main/public/download/AURA-Aprender.apk)**
+**[Baixar Aura Script para Android (APK)](https://raw.githubusercontent.com/Deimisfd/DG-Educa-o-DG-IA/main/public/download/AURA-Aprender.apk)**
 
 O nome do arquivo APK permanece `AURA-Aprender.apk`. A publicação do APK é feita diretamente no repositório, sem depender do GitHub Releases. Confira o status mais recente da compilação na página [GitHub Actions](https://github.com/Deimisfd/DG-Educa-o-DG-IA/actions).
 
