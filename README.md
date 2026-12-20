@@ -13,11 +13,13 @@ Plataforma educacional com interface web responsiva e aplicativo Android. O proj
 
 A interface apresenta os seguintes identificadores:
 
-- **Estudante:** RA e senha.
-- **Professor:** RG e senha.
-- **Responsável:** RG e senha.
-- **Gestor:** RG e senha.
-- **Administrador:** RG e senha.
+- **Estudante:** número do RA, dígito, UF emissora e senha.
+- **Professor:** número do RG, dígito, UF emissora e senha.
+- **Responsável:** número do RG, dígito, UF emissora e senha.
+- **Gestor:** número do RG, dígito, UF emissora e senha.
+- **Administrador:** número do RG, dígito, UF emissora e senha.
+
+A interface oferece as 27 UFs brasileiras (26 estados e Distrito Federal), sem aceitar siglas fora da lista oficial. O número aceita apenas algarismos; o campo de dígito aceita um algarismo ou `X`. O aplicativo envia o identificador composto ao endpoint de autenticação e a UF em campo próprio. A UF é validada quanto à sigla permitida, mas o esquema atual de usuários não armazena a UF emissora para compará-la ao cadastro. A regra matemática do dígito verificador não é aplicada: RA e RG podem seguir padrões diferentes conforme órgão emissor e época de emissão; não existe uma fórmula única que possa ser aplicada com segurança a todos os documentos. Para verificar o dígito e a UF contra o cadastro institucional, o banco precisa armazenar esses campos e a instituição deve fornecer a regra oficial aplicável.
 
 O backend autentica por perfil e senha. Para estudante, procura o RA em `User.ra`, `StudentProfile.registrationCode` e `User.loginIdentifier`; para professor, responsável, gestor e administrador, procura o RG em `User.loginIdentifier`. A busca remove separadores de formatação (espaços, pontos, hífens e barras), preservando zeros à esquerda e letras. A conta precisa estar cadastrada no perfil correto e ter senha armazenada em hash. Identificadores ambíguos são bloqueados para revisão. Não há cadastro automático nem conta de demonstração. A API não cria nem corrige contas institucionais automaticamente.
 
@@ -39,12 +41,13 @@ O backend autentica por perfil e senha. Para estudante, procura o RA em `User.ra
 
 **Importante:** o GitHub hospeda o arquivo, mas não instala o aplicativo no celular nem pode forçar a instalação. O Android sempre exige a confirmação do usuário e pode bloquear a instalação conforme as configurações de segurança do aparelho. Se o download apresentar erro ou ficar incompleto, exclua a cópia incompleta e tente novamente com uma conexão estável. Não instale arquivos incompletos.
 
-O workflow do GitHub Actions valida o projeto e gera um APK Android de depuração, publicado em `public/download/Aura-Script.apk`. A versão atual do código é `1.0.2`. O aplicativo consulta `public/version.json` ao iniciar; se a versão remota for superior à versão instalada, redireciona para a página deste repositório no GitHub. Se estiver sem internet, continua abrindo normalmente. Para cada nova versão, atualize a versão no aplicativo e no arquivo `public/version.json`. Consulte [GitHub Actions](https://github.com/Deimisfd/DG-Educa-o-DG-IA/actions) para verificar o resultado da execução mais recente. APK de depuração não é versão assinada para distribuição na Google Play.
+O workflow do GitHub Actions valida o projeto e gera um APK Android de depuração, publicado em `public/download/Aura-Script.apk`. A versão atual do código é `1.0.3`. O aplicativo consulta `public/version.json` ao iniciar; se a versão remota for superior à versão instalada, redireciona para a página deste repositório no GitHub. Se estiver sem internet, continua abrindo normalmente. Para cada nova versão, atualize a versão no aplicativo e no arquivo `public/version.json`. Consulte [GitHub Actions](https://github.com/Deimisfd/DG-Educa-o-DG-IA/actions) para verificar o resultado da execução mais recente. APK de depuração não é versão assinada para distribuição na Google Play.
 
 ## Funcionalidades presentes no código
 
 ### Interface
-- Tela de autenticação com seleção dos cinco perfis.
+- Tela de autenticação com seleção dos cinco perfis e campos separados para número, dígito e UF emissora.
+- Lista restrita às 27 siglas oficiais de UF; validação de formato do número e do dígito.
 - Sessão persistida localmente e verificada pelo endpoint `/api/auth/me`.
 - Encerramento da sessão pela opção **Sair da conta**.
 - Painel inicial com atalhos para atividades, calendário e AURA IA.
