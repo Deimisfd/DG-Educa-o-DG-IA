@@ -34,3 +34,10 @@
 
 .platform-card:hover{border-color:#62bfff;transform:translateY(-2px)}
 .platform-access{display:flex;align-items:center;gap:6px}
+
+.identifier-fields{display:grid;grid-template-columns:minmax(0,1fr) 92px 145px;gap:9px;align-items:end}
+.identifier-fields label{min-width:0}
+.identifier-fields input,.identifier-fields select{width:100%;min-width:0;background:#081831;border:1px solid #29466e;border-radius:10px;color:#fff;padding:13px 10px;outline:none;font:inherit}
+.identifier-fields select{appearance:auto}
+.identifier-fields input:focus,.identifier-fields select:focus{border-color:#5bbcff}
+@media(max-width:480px){.identifier-fields{grid-template-columns:minmax(0,1fr) 78px}.identifier-fields .uf-field{grid-column:1/-1}}
