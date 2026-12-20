@@ -3,65 +3,80 @@ name: Script DG - validar e compilar APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
+
+concurrency:
+  group: script-dg-android-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
 
 jobs:
   build:
+    name: Validar projeto e gerar APK
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          persist-credentials: true
+          fetch-depth: 0
 
-      - name: Setup Node
+      - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      - name: Install frontend dependencies
-        run: npm install
+      - name: Instalar dependências do aplicativo
+        run: npm install --no-audit --no-fund
 
-      - name: Build web app
+      - name: Compilar aplicativo web
         run: npm run build
 
-      - name: Install API dependencies
+      - name: Instalar dependências da API
         working-directory: backend
-        run: npm install
+        run: npm install --no-audit --no-fund
 
-      - name: Generate Prisma client
+      - name: Gerar cliente Prisma
         working-directory: backend
         run: npx prisma generate
 
-      - name: Build API TypeScript
+      - name: Validar e compilar API TypeScript
         working-directory: backend
         run: npm run build
 
-      - name: Add Capacitor Android project
-        run: npx cap add android
-
-      - name: Sync Android project
-        run: npx cap sync android
-
-      - name: Set up Java
+      - name: Configurar Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Build debug APK
-        working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug
+      - name: Adicionar projeto Android
+        run: npx cap add android
 
-      - name: Publish Script DG APK on repository homepage
+      - name: Sincronizar projeto Android
+        run: npx cap sync android
+
+      - name: Compilar APK de depuração
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug
+
+      - name: Conferir APK gerado
+        run: test -s android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publicar Script-DG.apk na raiz pública do repositório
         run: |
           mkdir -p public/download
           cp android/app/build/outputs/apk/debug/app-debug.apk public/download/Script-DG.apk
+          test -s public/download/Script-DG.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/download/Script-DG.apk
-          git commit -m "Publish latest Script DG APK [skip ci]" || echo "APK sem alteração."
-          git push
+          if git diff --cached --quiet; then
+            echo "O APK gerado não apresentou alterações para publicar."
+          else
+            git commit -m "Publish latest Script DG APK [skip ci]"
+            git push origin HEAD:main
+          fi
