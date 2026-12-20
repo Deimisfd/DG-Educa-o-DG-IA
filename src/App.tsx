@@ -36,7 +36,14 @@ const educationalPlatforms = [
   { name: 'Prepara SP', area: 'Preparação para vestibulares, Provão Paulista e ENEM', audience: '2ª e 3ª séries do Ensino Médio' },
   { name: 'Projeto de Empreendedorismo', area: 'Conteúdos de empreendedorismo', audience: '3ª série do itinerário de exatas' },
   { name: 'Prontos pro Mundo', area: 'Aprofundamento intensivo de inglês', audience: 'Estudantes elegíveis pelo programa' },
-  { name: 'Elefante Letrado', area: 'Leitura e alfabetização', audience: 'Anos iniciais do Ensino Fundamental' }
+  { name: 'Elefante Letrado', area: 'Leitura e alfabetização', audience: 'Anos iniciais do Ensino Fundamental' },
+  // Ferramentas também registradas nos guias oficiais de navegação da Sala do Futuro (2025).
+  { name: 'Wizard', area: 'Aprendizagem de idiomas', audience: 'Disponibilidade conforme turma e contrato da rede' },
+  { name: 'Me Salva!', area: 'Apoio aos estudos e preparação acadêmica', audience: 'Disponibilidade conforme turma e oferta' },
+  { name: 'SFA Redações', area: 'Ferramenta de redação', audience: 'Conforme liberação da rede' },
+  { name: 'SFA Provas', area: 'Ferramenta de avaliações', audience: 'Conforme liberação da rede' },
+  { name: 'SFA Tarefas', area: 'Ferramenta de atividades', audience: 'Conforme liberação da rede' },
+  { name: 'CMSP — Centro de Mídias', area: 'Canais e salas de aula virtuais', audience: 'Conforme perfil e turma' }
 ];
 
 const runtimeConfig = (window as any).__AURA_CONFIG__;
@@ -172,7 +179,7 @@ export default function App() {
       {page==='Plataformas' && <section className="panel platforms-panel">
         <div className="platforms-heading"><div><span className="eyebrow">ECOSSISTEMA EDUCACIONAL</span><h2>Plataformas da rede estadual</h2><p className="muted">Catálogo de ferramentas identificadas nos materiais oficiais da Secretaria da Educação de São Paulo. A disponibilidade depende da série, turma, perfil e elegibilidade.</p></div></div>
         <a className="official-portal-button" href={officialPortal} target="_blank" rel="noreferrer"><ExternalLink size={17}/> Abrir Sala do Futuro oficial</a>
-        <div className="platform-grid">{educationalPlatforms.map(platform=><article className="platform-card" key={platform.name}><div className="platform-card-icon"><Layers size={18}/></div><h3>{platform.name}</h3><p>{platform.area}</p><small>{platform.audience}</small><span className="platform-access">Acesso pelo portal oficial</span></article>)}</div>
+        <div className="platform-grid">{educationalPlatforms.map(platform=><a className="platform-card" key={platform.name} href={officialPortal} target="_blank" rel="noreferrer"><div className="platform-card-icon"><Layers size={18}/></div><h3>{platform.name}</h3><p>{platform.area}</p><small>{platform.audience}</small><span className="platform-access">Abrir Sala do Futuro oficial <ExternalLink size={12}/></span></a>)}</div>
         <p className="platforms-note">O Aura Script organiza os atalhos e as informações. O acesso às contas, atividades e dados continua sendo realizado no ambiente oficial da Secretaria. Não há integração direta com os sistemas internos nem sincronização automática de notas ou presença nesta versão.</p>
       </section>}
       {page==='AURA IA' && <section className="panel ai-panel"><div className="ai-title"><div className="card-icon purple"><Bot/></div><div><span className="eyebrow">ASSISTENTE EDUCACIONAL</span><h2>AURA IA</h2></div><span className="status">Serviço não configurado</span></div><p className="muted">A autenticação está ativa, mas o serviço de IA precisa de uma integração própria no servidor.</p><div className="chat-log">{messages.length===0?<div className="empty-state"><Sparkles size={30}/><b>Como posso apoiar seus estudos?</b><span>Ex.: explique fotossíntese de um jeito simples.</span></div>:messages.map((m,i)=><div className="chat-message" key={i}><b>Você</b><p>{m}</p><small>Mensagem local — IA ainda não conectada.</small></div>)}</div><div className="chat-input"><input value={question} onChange={e=>setQuestion(e.target.value)} onKeyDown={e=>e.key==='Enter'&&send()} placeholder="Digite sua pergunta..."/><button onClick={send} aria-label="Enviar"><Send size={18}/></button></div></section>}
