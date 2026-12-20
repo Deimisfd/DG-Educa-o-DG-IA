@@ -1,12 +1,12 @@
-# Script DG
+# DG Aprender
 
 Script educacional integrado, com interface web responsiva e aplicativo Android. Reúne os perfis de aluno, professor, servidor, administrador e responsável em uma única plataforma.
 
 ## Página inicial e download
 
-**[Abrir o repositório Script DG](https://github.com/Deimisfd/DG-Educa-o-DG-IA)**
+**[Abrir o repositório DG Aprender](https://github.com/Deimisfd/DG-Educa-o-DG-IA)**
 
-**[Baixar Script DG para Android (APK)](https://raw.githubusercontent.com/Deimisfd/DG-Educa-o-DG-IA/main/public/download/Script-DG.apk)**
+**[Baixar DG Aprender para Android (APK)](https://raw.githubusercontent.com/Deimisfd/DG-Educa-o-DG-IA/main/public/download/DG-Aprender.apk)**
 
 O APK será publicado diretamente neste repositório e disponibilizado pelo link acima. A publicação não utiliza GitHub Releases.
 
@@ -28,4 +28,4 @@ Não inclua senhas, tokens, chaves, dados pessoais reais ou listas de estudantes
 
 ## Compilação
 
-O GitHub Actions compila a interface, valida o TypeScript da API e gera um APK Android de depuração. O arquivo será copiado para public/download/Script-DG.apk e enviado ao branch principal. O APK de depuração não é uma versão assinada para distribuição na Play Store.
+O GitHub Actions compila a interface, valida o TypeScript da API e gera um APK Android de depuração. O arquivo será copiado para public/download/DG-Aprender.apk e enviado ao branch principal. O APK de depuração não é uma versão assinada para distribuição na Play Store.
