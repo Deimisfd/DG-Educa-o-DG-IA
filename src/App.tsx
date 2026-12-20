@@ -11,6 +11,13 @@ const roles: RoleOption[] = [
   { label: 'Gestor', value: 'STAFF', icon: Server, desc: 'Gestão escolar' },
   { label: 'Administrador', value: 'ADMIN', icon: ShieldCheck, desc: 'Administração da plataforma' }
 ];
+const nav = [
+  { label: 'Início', icon: Home },
+  { label: 'Minhas atividades', icon: ClipboardList },
+  { label: 'Calendário', icon: CalendarDays },
+  { label: 'AURA IA', icon: Bot }
+];
+
 const runtimeConfig = (window as any).__AURA_CONFIG__;
 const runtimeApi = runtimeConfig && runtimeConfig.apiBaseUrl;
 const API_URL = String(runtimeApi || import.meta.env.VITE_API_URL || ((window.location.protocol === 'http:' || window.location.protocol === 'https:') ? window.location.origin : '')).replace(/\/$/, '');
