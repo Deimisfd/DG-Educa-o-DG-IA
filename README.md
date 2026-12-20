@@ -1,41 +1,31 @@
-# DG Educação
+# Script DG
 
-Aplicativo educacional integrado, com interface web responsiva e versão Android. Os perfis previstos são aluno, professor, servidor, administrador e responsável.
+Script educacional integrado, com interface web responsiva e aplicativo Android. Reúne os perfis de aluno, professor, servidor, administrador e responsável em uma única plataforma.
 
-## Página inicial e APK
+## Página inicial e download
 
-**[Abrir a DG Educação no repositório](https://github.com/Deimisfd/DG-Educa-o-DG-IA)**
+**[Abrir o repositório Script DG](https://github.com/Deimisfd/DG-Educa-o-DG-IA)**
 
-**[Baixar o APK Android mais recente](https://raw.githubusercontent.com/Deimisfd/DG-Educa-o-DG-IA/main/public/download/DG-Educacao.apk)**
+**[Baixar Script DG para Android (APK)](https://raw.githubusercontent.com/Deimisfd/DG-Educa-o-DG-IA/main/public/download/Script-DG.apk)**
 
-O APK é atualizado pelo fluxo de compilação do GitHub Actions e publicado neste repositório, sem criar uma nova versão em GitHub Releases.
+O APK será publicado diretamente neste repositório e disponibilizado pelo link acima. A publicação não utiliza GitHub Releases.
 
-## Arquitetura do banco de dados
+## Banco de dados e API
 
-A API está em `backend/` e utiliza:
-- Node.js + Express + TypeScript;
-- PostgreSQL + Prisma;
-- autenticação JWT com sessão revogável;
-- perfis e permissões aplicados no servidor;
-- registros de alunos, responsáveis, professores, servidores, turmas, atividades, notas e calendário.
+A base de código do backend fica em [backend/](backend/), com Node.js, Express, TypeScript, PostgreSQL e Prisma. O modelo contempla usuários, perfis, turmas, matrículas, responsáveis vinculados, atividades, entregas, notas e calendário.
 
-### Regras de acesso planejadas
-- Aluno: consulta somente seus próprios dados e atividades publicadas das turmas em que está matriculado.
-- Professor: acessa alunos das turmas atribuídas e pode publicar atividades e registrar notas dessas turmas.
-- Responsável: consulta os dados dos estudantes vinculados à sua conta.
-- Servidor: acesso condicionado às permissões atribuídas à conta.
-- Administrador: gestão geral da plataforma.
+### Permissões previstas
+- Aluno: seus próprios dados e atividades publicadas de suas turmas.
+- Professor: turmas atribuídas, atividades e notas dos alunos dessas turmas.
+- Servidor: somente dados autorizados pelas permissões da conta.
+- Responsável: informações dos estudantes formalmente vinculados.
+- Administrador: gerenciamento da plataforma.
 
-## Configuração da API
+### Estado da conexão
+O código e o esquema do banco estão no repositório, mas **a conexão de produção ainda não está ativa**. Para torná-la funcional, é necessário provisionar um PostgreSQL e hospedar a API, configurar DATABASE_URL, JWT_SECRET e CORS_ORIGIN como segredos no provedor e apontar o aplicativo para o endereço HTTPS da API. Publicar o código no GitHub não hospeda automaticamente um banco de dados nem cria uma API online.
 
-Consulte [backend/README.md](backend/README.md). Configure `DATABASE_URL`, `JWT_SECRET` e `CORS_ORIGIN` como variáveis privadas no serviço de hospedagem. **Não coloque senhas, tokens ou chaves no frontend, no APK ou neste repositório.**
-
-O código do backend e o esquema PostgreSQL estão versionados, mas a API e o banco ainda precisam ser implantados em um provedor e receber variáveis privadas antes de aceitar contas e dados reais. Nenhuma conta escolar real foi importada ou criada automaticamente.
-
-## DG IA
-
-A integração da DG IA deve ocorrer exclusivamente pelo backend, com autenticação. O segredo do serviço fica somente nas variáveis privadas do servidor; não é distribuído no APK.
+Não inclua senhas, tokens, chaves, dados pessoais reais ou listas de estudantes em arquivos públicos. Contas e vínculos reais só devem ser criados após autorização e implantação segura.
 
 ## Compilação
 
-O GitHub Actions valida o build web, valida o TypeScript do backend e compila o APK Android. O APK é copiado para `public/download/DG-Educacao.apk` e publicado no branch principal para acesso pelo link acima.
+O GitHub Actions compila a interface, valida o TypeScript da API e gera um APK Android de depuração. O arquivo será copiado para public/download/Script-DG.apk e enviado ao branch principal. O APK de depuração não é uma versão assinada para distribuição na Play Store.
