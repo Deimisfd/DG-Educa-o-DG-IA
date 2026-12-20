@@ -83,5 +83,19 @@ jobs:
             echo "O APK gerado não apresentou alterações para publicar."
           else
             git commit -m "Publish latest Aura Script APK [skip ci]"
-            git push origin HEAD:main
+            # Integra commits que possam ter chegado à main durante a compilação.
+            # Repete o rebase/push em caso de uma atualização concorrente.
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                echo "APK publicado com sucesso na branch main."
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "Não foi possível publicar após três tentativas."
+                exit 1
+              fi
+              sleep 2
+            done
           fi
