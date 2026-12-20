@@ -119,3 +119,9 @@ A biblioteca deverá organizar materiais oficiais por unidade federativa, rede d
 Para ativar o serviço real, o responsável pela implantação deverá provisionar o PostgreSQL, revisar e aplicar as alterações do esquema, hospedar a API e configurar `DATABASE_URL`, `JWT_SECRET` e `CORS_ORIGIN` como variáveis privadas no provedor. O aplicativo deverá apontar para a URL HTTPS correta da API.
 
 Não publique senhas, tokens, chaves de API ou dados pessoais reais de estudantes neste repositório. Antes de usar dados reais, conclua testes, revisão de segurança, autorizações institucionais e política de proteção/retensão de dados.
+
+
+### Comportamento do login (1.0.5)
+- Credenciais incorretas exibem uma mensagem de falha abaixo dos campos, sem revelar se o identificador existe.
+- Se a senha estiver correta, mas o perfil selecionado não corresponder ao cadastro, o sistema informa qual perfil deve ser selecionado.
+- O acesso só é concedido a contas ativas com senha válida. A UF informada ainda não é conferida contra um campo de UF armazenado no cadastro do banco de dados.
