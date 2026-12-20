@@ -32,8 +32,10 @@ jobs:
       - name: Instalar dependências do aplicativo
         run: npm install --no-audit --no-fund
 
-      - name: Compilar aplicativo web
-        run: npm run build
+      - name: Compilar aplicativo web e verificar arquivos gerados
+        run: |
+          npm run build
+          test -s dist/index.html
 
       - name: Instalar dependências da API
         working-directory: backend
@@ -45,7 +47,9 @@ jobs:
 
       - name: Validar e compilar API TypeScript
         working-directory: backend
-        run: npm run build
+        run: |
+          npm run build
+          test -s dist/server.js
 
       - name: Configurar Java
         uses: actions/setup-java@v4
