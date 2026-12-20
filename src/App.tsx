@@ -7,9 +7,9 @@ type SessionUser = { id: string; name: string; email: string; ra?: string; login
 const roles: RoleOption[] = [
   { label: 'Estudante', value: 'STUDENT', icon: GraduationCap, desc: 'Aulas, atividades e progresso' },
   { label: 'Professor', value: 'TEACHER', icon: BookOpen, desc: 'Turmas, conteúdos e avaliações' },
-  { label: 'Servidor', value: 'STAFF', icon: Server, desc: 'Serviços e gestão escolar' },
-  { label: 'Administrador', value: 'ADMIN', icon: ShieldCheck, desc: 'Administração da plataforma' },
-  { label: 'Responsável', value: 'GUARDIAN', icon: Users, desc: 'Acompanhamento escolar' }
+  {   { label: 'Responsável', value: 'GUARDIAN', icon: Users, desc: 'Acompanhamento escolar' },
+  { label: 'Gestor', value: 'STAFF', icon: Server, desc: 'Gestão escolar' },
+  { label: 'Administrador', value: 'ADMIN', icon: ShieldCheck, desc: 'Administração da plataforma' }
 ];
 const runtimeConfig = (window as any).__AURA_CONFIG__;
 const runtimeApi = runtimeConfig && runtimeConfig.apiBaseUrl;
@@ -84,7 +84,7 @@ export default function App() {
     <div className="brand auth-brand"><div className="brand-mark">AU</div><div><b>Aura Script</b><small>Aprender • Evoluir • Conquistar</small></div></div>
     <span className="eyebrow">ACESSO À PLATAFORMA</span><h1>Entrar no Aura Script</h1><p className="muted">Selecione seu perfil e entre com a conta cadastrada pela instituição.</p>
     <div className="auth-roles">{roles.map(r => <button type="button" key={r.value} className={selectedRole===r.value?'auth-role active':'auth-role'} onClick={()=>{setSelectedRole(r.value);setError('')}}><r.icon size={19}/><span>{r.label}</span></button>)}</div>
-    <form onSubmit={signIn} className="auth-form"><label>{selectedRole === 'STUDENT' ? 'RA do aluno' : selectedRole === 'STAFF' ? 'URL do servidor' : 'RG'}<input type="text" inputMode={selectedRole === 'STUDENT' ? 'numeric' : 'text'} autoComplete="username" value={identifier} onChange={e=>setIdentifier(e.target.value.trimStart())} placeholder={selectedRole === 'STUDENT' ? 'Digite seu RA' : selectedRole === 'STAFF' ? 'Informe a URL do servidor' : 'Digite seu RG'} required /></label><label>Senha<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Digite sua senha" required /></label>
+    <form onSubmit={signIn} className="auth-form"><label>{selectedRole === 'STUDENT' ? 'RA do aluno' : 'RG'}<input type="text" inputMode={selectedRole === 'STUDENT' ? 'numeric' : 'text'} autoComplete="username" value={identifier} onChange={e=>setIdentifier(e.target.value.trimStart())} placeholder={selectedRole === 'STUDENT' ? 'Digite seu RA' : 'Digite seu RG'} required /></label><label>Senha<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Digite sua senha" required /></label>
       {error && <div className="auth-error" role="alert">{error}</div>}
       <button className="primary-button" type="submit" disabled={busy}>{busy?'Conectando...':<> <LockKeyhole size={17}/> Conectar como {roles.find(r=>r.value===selectedRole)?.label}</>}</button>
     </form>
