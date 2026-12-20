@@ -11,6 +11,23 @@ const roles: RoleOption[] = [
   { label: 'Gestor', value: 'STAFF', icon: Server, desc: 'Gestão escolar' },
   { label: 'Administrador', value: 'ADMIN', icon: ShieldCheck, desc: 'Administração da plataforma' }
 ];
+function normalizeAccessRole(value: unknown): AccessRole | null {
+  const normalized = String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\\u0300-\\u036f]/g, '')
+    .trim()
+    .toUpperCase();
+
+  const aliases: Record<string, AccessRole> = {
+    STUDENT: 'STUDENT', ALUNO: 'STUDENT', ESTUDANTE: 'STUDENT',
+    TEACHER: 'TEACHER', PROFESSOR: 'TEACHER',
+    GUARDIAN: 'GUARDIAN', RESPONSAVEL: 'GUARDIAN',
+    STAFF: 'STAFF', GESTOR: 'STAFF',
+    ADMIN: 'ADMIN', ADMINISTRADOR: 'ADMIN'
+  };
+  return aliases[normalized] ?? null;
+}
+
 const nav = [
   { label: 'Início', icon: Home },
   { label: 'Minhas atividades', icon: ClipboardList },
@@ -104,7 +121,9 @@ export default function App() {
       .then(async response => {
         if (!response.ok) throw new Error('Sessão expirada. Entre novamente.');
         const data = await response.json();
-        setUser(data.user);
+        const role = normalizeAccessRole(data.user?.role);
+        if (!data.user || !role) throw new Error('O servidor retornou um perfil inválido.');
+        setUser({ ...data.user, role });
       })
       .catch(() => { localStorage.removeItem('aura-aprender-token'); setToken(''); setUser(null); });
   }, [token]);
@@ -121,10 +140,17 @@ export default function App() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Não foi possível entrar. Confira os dados.');
-      if (data.user?.role !== selectedRole) throw new Error('Este cadastro não pertence ao perfil selecionado. Escolha o perfil correto.');
+      if (!data.token || !data.user) throw new Error('O servidor respondeu sem os dados completos da sessão.');
+      const returnedRole = normalizeAccessRole(data.user.role);
+      if (returnedRole !== selectedRole) {
+        const returnedLabel = roles.find(role => role.value === returnedRole)?.label;
+        throw new Error(returnedRole
+          ? `Esta conta está cadastrada como ${returnedLabel}. Selecione esse perfil para continuar.`
+          : 'O servidor retornou um perfil desconhecido. A instituição precisa revisar o cadastro.');
+      }
       localStorage.setItem('aura-aprender-token', data.token);
       setToken(data.token);
-      setUser(data.user);
+      setUser({ ...data.user, role: returnedRole });
       setPassword('');
       setPage('Início');
     } catch (e) { setError(e instanceof Error ? e.message : 'Falha de conexão com o servidor.'); }
