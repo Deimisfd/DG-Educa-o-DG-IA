@@ -78,8 +78,8 @@ const educationalPlatforms = [
 
 const runtimeConfig = (window as any).__AURA_CONFIG__;
 const runtimeApi = runtimeConfig && runtimeConfig.apiBaseUrl;
-const API_URL = String(runtimeApi || import.meta.env.VITE_API_URL || ((window.location.protocol === 'http:' || window.location.protocol === 'https:') ? window.location.origin : '')).replace(/\/$/, '');
-const APP_VERSION = '1.0.6';
+const API_URL = String(runtimeApi || import.meta.env.VITE_API_URL || '').trim().replace(/\/$/, '');
+const APP_VERSION = '1.0.7';
 const REPOSITORY_URL = 'https://github.com/Deimisfd/DG-Educa-o-DG-IA';
 const REMOTE_VERSION_URL = 'https://raw.githubusercontent.com/Deimisfd/DG-Educa-o-DG-IA/main/public/version.json';
 
@@ -177,7 +177,7 @@ export default function App() {
   async function signIn(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError('');
-    if (!API_URL) { setError('O serviço de autenticação ainda não está disponível neste dispositivo.'); return; }
+    if (!API_URL) { setError('Servidor de autenticação não configurado. A instituição precisa informar a URL HTTPS da API do Aura Script.'); return; }
     setBusy(true);
     try {
       const response = await fetch(API_URL + '/api/auth/login', {
@@ -186,7 +186,7 @@ export default function App() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Não foi possível entrar. Confira os dados.');
-      if (!data.token || !data.user) throw new Error('O servidor respondeu sem os dados completos da sessão.');
+      if (typeof data.token !== 'string' || !data.token.trim() || !data.user || typeof data.user !== 'object') throw new Error('A URL configurada respondeu, mas não é a API de autenticação do Aura Script ou não retornou token e usuário. Verifique VITE_API_URL e a implantação do servidor.');
       const returnedRole = normalizeAccessRole(data.user.role);
       if (returnedRole !== selectedRole) {
         const returnedLabel = roles.find(role => role.value === returnedRole)?.label;
