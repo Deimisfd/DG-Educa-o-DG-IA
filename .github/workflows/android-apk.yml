@@ -71,28 +71,28 @@ jobs:
         run: test -s android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Publicar Aura-Script.apk na raiz pública do repositório
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p public/download
-          cp android/app/build/outputs/apk/debug/app-debug.apk public/download/Aura-Script.apk
-          test -s public/download/Aura-Script.apk
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          rm -f public/download/AURA-Aprender.apk public/download/DG-Aprender.apk public/download/Script-DG.apk
-          git add -A public/download/
-          if git diff --cached --quiet; then
-            echo "O APK gerado não apresentou alterações para publicar."
-          else
-            git commit -m "Publish latest Aura Script APK [skip ci]"
-            # Integra commits que possam ter chegado à main durante a compilação.
-            # Repete o rebase/push em caso de uma atualização concorrente.
-            for attempt in 1 2 3; do
-              git fetch origin main
-              git rebase origin/main
-              if git push origin HEAD:main; then
-                echo "APK publicado com sucesso na branch main."
-                break
-              fi
-              if [ "$attempt" -eq 3 ]; then
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          CONTENT="$(base64 -w 0 "$APK")"
+          API_PATH="repos/${GITHUB_REPOSITORY}/contents/public/download/Aura-Script.apk"
+          for attempt in 1 2 3 4 5; do
+            CURRENT_SHA="$(gh api "$API_PATH?ref=main" --jq .sha)"
+            if gh api --method PUT "$API_PATH" \
+              -f message="Publish latest Aura Script APK [skip ci]" \
+              -f content="$CONTENT" \
+              -f sha="$CURRENT_SHA" \
+              -f branch=main; then
+              echo "APK publicado com sucesso na branch main."
+              exit 0
+            fi
+            echo "A publicação encontrou uma atualização concorrente; nova tentativa $attempt/5."
+            sleep 3
+          done
+          echo "Falha ao publicar o APK após cinco tentativas."
+          exit 1
                 echo "Não foi possível publicar após três tentativas."
                 exit 1
               fi
