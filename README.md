@@ -133,3 +133,10 @@ Não publique senhas, tokens, chaves de API ou dados pessoais reais de estudante
 - Área Boletim consulta notas do próprio estudante quando a API retorna dados autorizados.
 - Calendário consulta eventos escolares cadastrados no servidor.
 - A exibição depende de API implantada, autenticação válida, dados cadastrados e permissões institucionais. O catálogo ainda direciona ao portal oficial geral; atalhos específicos e integrações de cada fornecedor dependem de URLs e APIs oficiais confirmadas.
+
+
+### Correção de configuração da API (1.0.7)
+- O aplicativo não presume mais que a origem da página seja a API. Isso evitava que o APK apontasse incorretamente para `https://localhost` ou para o host do site como se fosse o servidor de autenticação.
+- A URL da API deve ser configurada pela instituição em `VITE_API_URL` (HTTPS) durante a compilação ou por `window.__AURA_CONFIG__.apiBaseUrl` antes do aplicativo iniciar.
+- Sem uma URL válida, o app informa que o servidor não está configurado; se a resposta não contiver `token` e `user`, informa que o endpoint não é a API de autenticação esperada.
+- Esta alteração corrige a seleção/diagnóstico do endpoint no cliente. Não implanta por si só a API nem cria banco, contas ou credenciais. A produção só funcionará após hospedar a API, provisionar PostgreSQL, configurar `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN` e apontar `VITE_API_URL` para a URL pública correta. Apenas contas ativas cadastradas com senha válida podem entrar.
