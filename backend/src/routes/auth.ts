@@ -31,27 +31,39 @@ authRouter.post('/login', async (req, res, next) => {
     const normalizedInput = normalizeIdentifier(parsed.data.identifier);
     if (!normalizedInput) return res.status(400).json({ error: 'Informe um RA ou RG válido.' });
 
-    // O perfil faz parte obrigatória da busca: um RA/RG nunca troca o papel da conta.
-    // Para estudantes, aceita tanto o campo RA legado quanto loginIdentifier.
+    // Primeiro localiza a conta sem filtrar o perfil. Assim é possível distinguir
+    // senha/identificador incorretos de um perfil selecionado incorretamente.
+    // A autenticação continua exigindo conta ativa e senha válida.
     const candidates = await prisma.user.findMany({
-      where: { role: parsed.data.role, active: true },
+      where: { active: true },
       select: {
         id: true, name: true, email: true, ra: true,
-        loginIdentifier: true, passwordHash: true, role: true, active: true,
+        loginIdentifier: true, passwordHash: true, role: true,
         student: { select: { registrationCode: true } }
       }
     });
     const matches = candidates.filter(user =>
       normalizeIdentifier(user.loginIdentifier) === normalizedInput ||
-      (parsed.data.role === 'STUDENT' && ((user.ra !== null && normalizeIdentifier(user.ra) === normalizedInput) || (user.student?.registrationCode !== null && user.student?.registrationCode !== undefined && normalizeIdentifier(user.student.registrationCode) === normalizedInput)))
+      (user.ra !== null && normalizeIdentifier(user.ra) === normalizedInput) ||
+      (user.student?.registrationCode != null && normalizeIdentifier(user.student.registrationCode) === normalizedInput)
     );
 
     if (matches.length > 1) {
-      return res.status(409).json({ error: 'Identificador duplicado após normalização. A instituição precisa revisar os cadastros antes do acesso.' });
+      return res.status(409).json({ error: 'Identificador duplicado nos cadastros. A instituição precisa revisar os registros antes do acesso.' });
     }
     const user = matches[0];
+    // Não revela se o identificador existe quando a senha está incorreta.
     if (!user || !(await bcrypt.compare(parsed.data.password, user.passwordHash))) {
-      return res.status(401).json({ error: 'Não foi possível autenticar. Confira o identificador, o perfil selecionado e a senha.' });
+      return res.status(401).json({ error: 'Dados incorretos. Confira o RA/RG, o dígito e a senha e tente novamente.' });
+    }
+    if (user.role !== parsed.data.role) {
+      const profileLabels: Record<string, string> = {
+        STUDENT: 'Estudante', TEACHER: 'Professor', GUARDIAN: 'Responsável',
+        STAFF: 'Gestor', ADMIN: 'Administrador'
+      };
+      return res.status(403).json({
+        error: `Esta conta está cadastrada como ${profileLabels[user.role] ?? 'outro perfil'}. Selecione o perfil correspondente.`
+      });
     }
 
     if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
