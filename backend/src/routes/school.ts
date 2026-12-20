@@ -17,6 +17,25 @@ async function studentCanSee(userId: string, studentUserId: string) {
                 include: {
                   enrollments: {
                     include: {
+                      schoolClass: {
+                        include: { activities: true }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      });
+        where: { userId: user.id },
+        include: {
+          students: {
+            include: {
+              student: {
+                include: {
+                  enrollments: {
+                    include: {
                       schoolClass: { include: { activities: true } }
                     }
                   }
