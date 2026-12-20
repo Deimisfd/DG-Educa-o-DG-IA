@@ -1,47 +1,41 @@
 # DG Educação
 
-Plataforma educacional em desenvolvimento, com interface responsiva e preparação para Android.
+Aplicativo educacional integrado, com interface web responsiva e versão Android. Os perfis previstos são aluno, professor, servidor, administrador e responsável.
 
-## 📲 Baixar APK para Android
+## Página inicial e APK
 
-Quando a compilação automática terminar com sucesso, o APK ficará disponível nesta seção:
+**[Abrir a DG Educação no repositório](https://github.com/Deimisfd/DG-Educa-o-DG-IA)**
 
-**[⬇️ Baixar DG Educação para Android (APK)](https://github.com/Deimisfd/DG-Educa-o-DG-IA/releases/download/android-latest/DG-Educacao.apk)**
+**[Baixar o APK Android mais recente](https://raw.githubusercontent.com/Deimisfd/DG-Educa-o-DG-IA/main/public/download/DG-Educacao.apk)**
 
-Se o link ainda não abrir, a compilação pode estar em andamento. Confira o [histórico de compilações](https://github.com/Deimisfd/DG-Educa-o-DG-IA/actions) ou as [versões publicadas](https://github.com/Deimisfd/DG-Educa-o-DG-IA/releases).
+O APK é atualizado pelo fluxo de compilação do GitHub Actions e publicado neste repositório, sem criar uma nova versão em GitHub Releases.
 
-## Perfis previstos
-- Aluno
-- Professor
-- Administrador
-- Responsável
+## Arquitetura do banco de dados
 
-## Recursos da base atual
-- Painel inicial responsivo
-- Áreas de atividades e calendário
-- Tela de conversa demonstrativa da DG IA
-- Configuração inicial do Capacitor para Android
+A API está em `backend/` e utiliza:
+- Node.js + Express + TypeScript;
+- PostgreSQL + Prisma;
+- autenticação JWT com sessão revogável;
+- perfis e permissões aplicados no servidor;
+- registros de alunos, responsáveis, professores, servidores, turmas, atividades, notas e calendário.
 
-## Integração DG IA
-A integração foi preparada para ocorrer pelo backend, usando endpoint e token privados em variáveis de ambiente. Nenhum segredo deve ser incluído no aplicativo Android ou no frontend.
+### Regras de acesso planejadas
+- Aluno: consulta somente seus próprios dados e atividades publicadas das turmas em que está matriculado.
+- Professor: acessa alunos das turmas atribuídas e pode publicar atividades e registrar notas dessas turmas.
+- Responsável: consulta os dados dos estudantes vinculados à sua conta.
+- Servidor: acesso condicionado às permissões atribuídas à conta.
+- Administrador: gestão geral da plataforma.
 
-Variáveis previstas:
-- `DG_EDUCACAO_DGIA_ENDPOINT`
-- `DG_EDUCACAO_DGIA_TOKEN`
-- `DG_EDUCACAO_JWT_SECRET`
+## Configuração da API
 
-A integração real só funcionará quando o endpoint privado e a autenticação forem configurados.
+Consulte [backend/README.md](backend/README.md). Configure `DATABASE_URL`, `JWT_SECRET` e `CORS_ORIGIN` como variáveis privadas no serviço de hospedagem. **Não coloque senhas, tokens ou chaves no frontend, no APK ou neste repositório.**
 
-## Desenvolvimento
-Requisitos: Node.js 20+ e npm.
+O código do backend e o esquema PostgreSQL estão versionados, mas a API e o banco ainda precisam ser implantados em um provedor e receber variáveis privadas antes de aceitar contas e dados reais. Nenhuma conta escolar real foi importada ou criada automaticamente.
 
-```bash
-npm install
-npm run dev
-```
+## DG IA
 
-## Compilação Android
-O workflow **Android APK** do GitHub Actions compila um APK de depuração em cada atualização da branch `main` e publica o arquivo na seção Releases. O arquivo só estará disponível para download após uma compilação concluída com sucesso.
+A integração da DG IA deve ocorrer exclusivamente pelo backend, com autenticação. O segredo do serviço fica somente nas variáveis privadas do servidor; não é distribuído no APK.
 
-## Aviso de estado
-Este repositório contém uma base inicial/MVP. Login real, banco de dados, vínculos de responsáveis, endpoint DG IA de produção, políticas de privacidade e testes de segurança ainda precisam ser implementados antes do uso institucional com dados reais de estudantes. O APK gerado pelo workflow é uma versão de depuração, não uma versão assinada para distribuição na Play Store.
+## Compilação
+
+O GitHub Actions valida o build web, valida o TypeScript do backend e compila o APK Android. O APK é copiado para `public/download/DG-Educacao.apk` e publicado no branch principal para acesso pelo link acima.
