@@ -11,14 +11,15 @@ const roles: RoleOption[] = [
   { label: 'Administrador', value: 'ADMIN', icon: ShieldCheck, desc: 'Administração da plataforma' },
   { label: 'Responsável', value: 'GUARDIAN', icon: Users, desc: 'Acompanhamento escolar' }
 ];
-const runtimeApi = (window as Window & { __AURA_CONFIG__?: { apiBaseUrl?: string } }).__AURA_CONFIG__?.apiBaseUrl;
-const API_URL = (runtimeApi || (import.meta.env.VITE_API_URL as string | undefined) || (window.location.protocol === 'http:' || window.location.protocol === 'https:' ? window.location.origin : '')).replace(/\/$/, '');
+const runtimeConfig = (window as any).__AURA_CONFIG__;
+const runtimeApi = runtimeConfig && runtimeConfig.apiBaseUrl;
+const API_URL = String(runtimeApi || import.meta.env.VITE_API_URL || ((window.location.protocol === 'http:' || window.location.protocol === 'https:') ? window.location.origin : '')).replace(/\\/$/, '');
 
 export default function App() {
   const [selectedRole, setSelectedRole] = useState<AccessRole>('STUDENT');
   const [user, setUser] = useState<SessionUser | null>(null);
   const [token, setToken] = useState<string>(() => localStorage.getItem('aura-aprender-token') ?? '');
-  const [ra, setRa] = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -46,7 +47,7 @@ export default function App() {
     try {
       const response = await fetch(API_URL + '/api/auth/login', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ra: ra.trim(), password })
+        body: JSON.stringify({ identifier: identifier.trim(), role: selectedRole, password })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Não foi possível entrar. Confira os dados.');
@@ -93,7 +94,7 @@ export default function App() {
   return <div className="app-shell">
     <aside className={menuOpen ? 'sidebar open' : 'sidebar'}>
       <div className="brand"><div className="brand-mark">AU</div><div><b>AURA Aprender</b><small>Aprender • Evoluir • Conquistar</small></div></div>
-      <div className="role-label">PERFIL CONECTADO</div><div className="connected-user"><b>{user.name}</b><small>{roles.find(r=>r.value===user.role)?.label} • RA: {user.ra}</small></div>
+      <div className="role-label">PERFIL CONECTADO</div><div className="connected-user"><b>{user.name}</b><small>{roles.find(r=>r.value===user.role)?.label} • Identificador: {user.ra}</small></div>
       <div className="role-label">MENU</div>
       <nav>{nav.map(n=><button key={n.label} className={page===n.label?'nav-item selected':'nav-item'} onClick={()=>{setPage(n.label);setMenuOpen(false)}}><n.icon size={18}/>{n.label}<ChevronRight size={15}/></button>)}</nav>
       <div className="sidebar-bottom"><span className="online-dot"/> Sessão autenticada <button className="logout" onClick={signOut} disabled={busy}><LogOut size={16}/> Sair da conta</button></div>
