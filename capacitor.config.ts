@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'br.com.aura.aprender',
-  appName: 'AURA Aprender',
+  appName: 'Aura Script',
   webDir: 'dist',
   bundledWebRuntime: false
 };
