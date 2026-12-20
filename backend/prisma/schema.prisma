@@ -25,6 +25,7 @@ model User {
   id           String          @id @default(cuid())
   name         String
   email        String          @unique
+  ra           String          @unique
   passwordHash String
   role         Role
   active       Boolean         @default(true)
