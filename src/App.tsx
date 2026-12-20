@@ -7,7 +7,7 @@ type SessionUser = { id: string; name: string; email: string; ra?: string; login
 const roles: RoleOption[] = [
   { label: 'Estudante', value: 'STUDENT', icon: GraduationCap, desc: 'Aulas, atividades e progresso' },
   { label: 'Professor', value: 'TEACHER', icon: BookOpen, desc: 'Turmas, conteúdos e avaliações' },
-  {   { label: 'Responsável', value: 'GUARDIAN', icon: Users, desc: 'Acompanhamento escolar' },
+  { label: 'Responsável', value: 'GUARDIAN', icon: Users, desc: 'Acompanhamento escolar' },
   { label: 'Gestor', value: 'STAFF', icon: Server, desc: 'Gestão escolar' },
   { label: 'Administrador', value: 'ADMIN', icon: ShieldCheck, desc: 'Administração da plataforma' }
 ];
