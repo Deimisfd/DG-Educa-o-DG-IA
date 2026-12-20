@@ -19,7 +19,7 @@ A interface apresenta os seguintes identificadores:
 - **Gestor:** RG e senha.
 - **Administrador:** RG e senha.
 
-O backend autentica usando o identificador cadastrado (`loginIdentifier`), o perfil e a senha. A instituição responsável precisa cadastrar previamente cada conta com o identificador correspondente e uma senha armazenada em hash. Não há cadastro automático nem conta de demonstração.
+O backend autentica por perfil e senha. Para estudante, procura o RA em `User.ra`, `StudentProfile.registrationCode` e `User.loginIdentifier`; para professor, responsável, gestor e administrador, procura o RG em `User.loginIdentifier`. A busca remove separadores de formatação (espaços, pontos, hífens e barras), preservando zeros à esquerda e letras. A conta precisa estar cadastrada no perfil correto e ter senha armazenada em hash. Identificadores ambíguos são bloqueados para revisão. Não há cadastro automático nem conta de demonstração. A API não cria nem corrige contas institucionais automaticamente.
 
 ## Repositório e aplicativo
 
@@ -39,7 +39,7 @@ O backend autentica usando o identificador cadastrado (`loginIdentifier`), o per
 
 **Importante:** o GitHub hospeda o arquivo, mas não instala o aplicativo no celular nem pode forçar a instalação. O Android sempre exige a confirmação do usuário e pode bloquear a instalação conforme as configurações de segurança do aparelho. Se o download apresentar erro ou ficar incompleto, exclua a cópia incompleta e tente novamente com uma conexão estável. Não instale arquivos incompletos.
 
-O workflow do GitHub Actions valida o projeto e gera um APK Android de depuração, publicado em `public/download/Aura-Script.apk`. O aplicativo consulta `public/version.json` ao iniciar; se a versão remota for superior à versão instalada, redireciona para a página deste repositório no GitHub. Se estiver sem internet, continua abrindo normalmente. Para cada nova versão, atualize a versão no aplicativo e no arquivo `public/version.json`. Consulte [GitHub Actions](https://github.com/Deimisfd/DG-Educa-o-DG-IA/actions) para verificar o resultado da execução mais recente. APK de depuração não é versão assinada para distribuição na Google Play.
+O workflow do GitHub Actions valida o projeto e gera um APK Android de depuração, publicado em `public/download/Aura-Script.apk`. A versão atual do código é `1.0.1`. O aplicativo consulta `public/version.json` ao iniciar; se a versão remota for superior à versão instalada, redireciona para a página deste repositório no GitHub. Se estiver sem internet, continua abrindo normalmente. Para cada nova versão, atualize a versão no aplicativo e no arquivo `public/version.json`. Consulte [GitHub Actions](https://github.com/Deimisfd/DG-Educa-o-DG-IA/actions) para verificar o resultado da execução mais recente. APK de depuração não é versão assinada para distribuição na Google Play.
 
 ## Funcionalidades presentes no código
 
