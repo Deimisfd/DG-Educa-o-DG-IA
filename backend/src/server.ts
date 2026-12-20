@@ -17,7 +17,7 @@ app.use(cors({
 }));
 app.use(express.json({ limit: '1mb' }));
 
-app.get('/health', (_req, res) => res.json({ status: 'ok', service: 'DG Educação API' }));
+app.get('/health', (_req, res) => res.json({ status: 'ok', service: 'Aura Script API' }));
 app.use('/api/auth', authRouter);
 app.use('/api', schoolRouter);
 
@@ -27,7 +27,7 @@ app.use((error: unknown, _req: express.Request, res: express.Response, _next: ex
 });
 
 const port = Number(process.env.PORT ?? 4000);
-app.listen(port, () => console.log(`DG Educação API listening on :${port}`));
+app.listen(port, () => console.log(`Aura Script API listening on :${port}`));
 
 process.on('SIGINT', async () => { await prisma.$disconnect(); process.exit(0); });
 process.on('SIGTERM', async () => { await prisma.$disconnect(); process.exit(0); });
