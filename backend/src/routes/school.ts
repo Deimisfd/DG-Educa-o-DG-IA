@@ -7,13 +7,11 @@ export const schoolRouter = Router();
 schoolRouter.use(requireAuth);
 
 async function studentCanSee(userId: string, studentUserId: string) {
-  const student = await prisma.studentProfile.findUnique({ where: { userId }, include: { guardians: { include: { guardian: true } } } });
   if (userId === studentUserId) return true;
-  if (!student) return false;
-  const guardian = await prisma.guardianProfile.findUnique({ where: { userId } });
-  if (guardian && student.guardians.some((link) => link.guardianId === guardian.id)) return true;
+  const guardian = await prisma.guardianProfile.findUnique({ where: { userId }, include: { students: { include: { student: true } } } });
+  if (guardian?.students.some((link) => link.student.userId === studentUserId)) return true;
   const teacher = await prisma.teacherProfile.findUnique({ where: { userId }, include: { classes: { include: { students: { include: { student: true } } } } } });
-  if (teacher && teacher.classes.some((c) => c.students.some((e) => e.student.userId === studentUserId))) return true;
+  if (teacher?.classes.some((schoolClass) => schoolClass.students.some((enrollment) => enrollment.student.userId === studentUserId))) return true;
   return false;
 }
 
