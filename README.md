@@ -25,9 +25,21 @@ O backend autentica usando o identificador cadastrado (`loginIdentifier`), o per
 
 **[Abrir o repositório Aura Script](https://github.com/Deimisfd/DG-Educa-o-DG-IA)**
 
-**[Baixar Aura Script para Android (APK)](https://raw.githubusercontent.com/Deimisfd/DG-Educa-o-DG-IA/main/public/download/Aura-Script.apk)**
+**[BAIXAR AURA SCRIPT PARA ANDROID — APK](https://github.com/Deimisfd/DG-Educa-o-DG-IA/raw/refs/heads/main/public/download/Aura-Script.apk)**
 
-O workflow do GitHub Actions valida o projeto e tenta gerar um APK Android de depuração, publicado em `public/download/Aura-Script.apk`. O aplicativo consulta `public/version.json` ao iniciar; se a versão remota for superior à versão instalada, redireciona para a página deste repositório no GitHub. Se estiver sem internet, continua abrindo normalmente. Para cada nova versão, atualize a versão no aplicativo e no arquivo `public/version.json`. Consulte [GitHub Actions](https://github.com/Deimisfd/DG-Educa-o-DG-IA/actions) para verificar o resultado da execução mais recente. APK de depuração não é versão assinada para distribuição na Google Play.
+[Ver o arquivo APK no GitHub](https://github.com/Deimisfd/DG-Educa-o-DG-IA/blob/main/public/download/Aura-Script.apk)
+
+### Como baixar e instalar no Android
+
+1. Abra o link **BAIXAR AURA SCRIPT PARA ANDROID — APK** no navegador do celular.
+2. Aguarde o download terminar. Não abra nem instale o arquivo enquanto o navegador ainda estiver baixando.
+3. Abra a pasta **Downloads** do celular e toque em `Aura-Script.apk`.
+4. Se o Android pedir autorização para instalar aplicativos dessa origem, permita a instalação para o navegador usado e volte ao instalador.
+5. Confirme a instalação na tela do Android.
+
+**Importante:** o GitHub hospeda o arquivo, mas não instala o aplicativo no celular nem pode forçar a instalação. O Android sempre exige a confirmação do usuário e pode bloquear a instalação conforme as configurações de segurança do aparelho. Se o download apresentar erro ou ficar incompleto, exclua a cópia incompleta e tente novamente com uma conexão estável. Não instale arquivos incompletos.
+
+O workflow do GitHub Actions valida o projeto e gera um APK Android de depuração, publicado em `public/download/Aura-Script.apk`. O aplicativo consulta `public/version.json` ao iniciar; se a versão remota for superior à versão instalada, redireciona para a página deste repositório no GitHub. Se estiver sem internet, continua abrindo normalmente. Para cada nova versão, atualize a versão no aplicativo e no arquivo `public/version.json`. Consulte [GitHub Actions](https://github.com/Deimisfd/DG-Educa-o-DG-IA/actions) para verificar o resultado da execução mais recente. APK de depuração não é versão assinada para distribuição na Google Play.
 
 ## Funcionalidades presentes no código
 
