@@ -1,31 +1,39 @@
-# AURA Aprender
+# Aura Script
 
-Script educacional integrado, com interface web responsiva e aplicativo Android. Reúne os perfis de aluno, professor, servidor, administrador e responsável em uma única plataforma.
+Plataforma educacional com interface web responsiva e aplicativo Android. Reúne os acessos de estudante, professor, responsável, gestor e administrador em uma única aplicação.
 
-## Página inicial e download
+## Acesso por perfil
 
-**[Abrir o repositório AURA Aprender](https://github.com/Deimisfd/DG-Educa-o-DG-IA)**
+- **Estudante:** RA e senha.
+- **Professor:** RG e senha.
+- **Responsável:** RG e senha.
+- **Gestor:** RG e senha.
+- **Administrador:** RG e senha.
 
-**[Baixar AURA Aprender para Android (APK)](https://raw.githubusercontent.com/Deimisfd/DG-Educa-o-DG-IA/main/public/download/AURA-Aprender.apk)**
+A tela de acesso não deve iniciar uma sessão de demonstração nem preencher automaticamente uma conta fictícia. O acesso real depende da implantação e da configuração do backend, do banco de dados e do cadastro autorizado dos usuários.
 
-O APK será publicado diretamente neste repositório e disponibilizado pelo link acima. A publicação não utiliza GitHub Releases.
+## Repositório e aplicativo
 
-## Banco de dados e API
+**[Abrir o repositório Aura Script](https://github.com/Deimisfd/DG-Educa-o-DG-IA)**
 
-A base de código do backend fica em [backend/](backend/), com Node.js, Express, TypeScript, PostgreSQL e Prisma. O modelo contempla usuários, perfis, turmas, matrículas, responsáveis vinculados, atividades, entregas, notas e calendário.
+**[Baixar o APK Android](https://raw.githubusercontent.com/Deimisfd/DG-Educa-o-DG-IA/main/public/download/AURA-Aprender.apk)**
 
-### Permissões previstas
-- Aluno: seus próprios dados e atividades publicadas de suas turmas.
-- Professor: turmas atribuídas, atividades e notas dos alunos dessas turmas.
-- Servidor: somente dados autorizados pelas permissões da conta.
-- Responsável: informações dos estudantes formalmente vinculados.
-- Administrador: gerenciamento da plataforma.
+O nome do arquivo APK permanece `AURA-Aprender.apk`. A publicação do APK é feita diretamente no repositório, sem depender do GitHub Releases. Confira o status mais recente da compilação na página [GitHub Actions](https://github.com/Deimisfd/DG-Educa-o-DG-IA/actions).
 
-### Estado da conexão
-O código e o esquema do banco estão no repositório, mas **a conexão de produção ainda não está ativa**. Para torná-la funcional, é necessário provisionar um PostgreSQL e hospedar a API, configurar DATABASE_URL, JWT_SECRET e CORS_ORIGIN como segredos no provedor e apontar o aplicativo para o endereço HTTPS da API. Publicar o código no GitHub não hospeda automaticamente um banco de dados nem cria uma API online.
+## Backend, API e banco de dados
 
-Não inclua senhas, tokens, chaves, dados pessoais reais ou listas de estudantes em arquivos públicos. Contas e vínculos reais só devem ser criados após autorização e implantação segura.
+O código do backend fica em [backend/](backend/) e utiliza Node.js, Express, TypeScript, PostgreSQL e Prisma. A estrutura contempla autenticação e recursos escolares, como turmas, matrículas, atividades, entregas, notas e calendário.
 
-## Compilação
+**Estado da implantação:** o código está no repositório, mas a conexão de produção ainda não está ativa. Para disponibilizar o acesso real, é necessário provisionar e configurar o PostgreSQL, aplicar as migrações do banco, hospedar a API e configurar com segurança as variáveis `DATABASE_URL`, `JWT_SECRET` e `CORS_ORIGIN`. O aplicativo também precisa apontar para o endereço HTTPS da API. Publicar código no GitHub, por si só, não hospeda o banco nem disponibiliza uma API em produção.
 
-O GitHub Actions compila a interface, valida o TypeScript da API e gera um APK Android de depuração. O arquivo será copiado para public/download/AURA-Aprender.apk e enviado ao branch principal. O APK de depuração não é uma versão assinada para distribuição na Play Store.
+Não coloque senhas, tokens, chaves de API ou dados pessoais reais de estudantes neste repositório.
+
+## Biblioteca de livros — planejamento
+
+A biblioteca está planejada para organizar materiais oficiais por unidade federativa, rede de ensino, ano letivo, série e bimestre. A organização prevista é de **três materiais por bimestre**, distribuídos pelos quatro bimestres (até 12 por ano letivo, caso os três materiais de cada bimestre sejam publicados).
+
+Os materiais deverão ser incluídos somente quando houver publicação e fonte oficial verificável da Secretaria de Educação ou da rede responsável. **A biblioteca e seu catálogo ainda não estão implementados neste repositório.** Não há, portanto, garantia de disponibilidade de materiais para todos os estados, séries ou anos.
+
+## Compilação Android
+
+Consulte a página [GitHub Actions](https://github.com/Deimisfd/DG-Educa-o-DG-IA/actions) para verificar o resultado e a data da execução mais recente do workflow. Um APK de depuração não equivale a uma versão assinada para distribuição na Google Play.
