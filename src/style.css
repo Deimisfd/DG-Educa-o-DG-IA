@@ -52,3 +52,14 @@
 .school-item small{color:var(--muted,#9aacc6)}
 .school-item button{border:1px solid rgba(100,180,240,.45);border-radius:10px;padding:10px 13px;background:rgba(35,130,210,.16);color:inherit;font:inherit;cursor:pointer;white-space:nowrap}
 @media(max-width:600px){.school-item{align-items:flex-start;flex-direction:column}.school-item button{width:100%}}
+
+
+/* Aviso de atualização na página inicial — Aura Script 1.0.8 */
+.release-notice{display:flex;gap:16px;align-items:flex-start;margin:0 0 24px;padding:20px;border:1px solid rgba(87,170,235,.34);border-radius:18px;background:linear-gradient(120deg,rgba(24,93,155,.2),rgba(74,83,190,.13))}
+.release-notice-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:13px;background:rgba(55,153,226,.2);color:#82ceff}
+.release-notice-content{min-width:0}
+.release-notice-content h2{margin:5px 0 8px;font-size:1.18rem}
+.release-notice-content p{margin:6px 0;color:var(--muted,#a5b6d0);line-height:1.55}
+.release-notice-content .release-notice-note{font-size:.9rem}
+.release-notice-content a{display:inline-flex;align-items:center;gap:4px;margin-top:8px;color:#82ceff;text-decoration:none;font-weight:600}
+@media(max-width:560px){.release-notice{padding:16px;gap:12px}.release-notice-icon{flex-basis:36px;height:36px}}
