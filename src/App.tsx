@@ -21,6 +21,22 @@ const nav = [
 const runtimeConfig = (window as any).__AURA_CONFIG__;
 const runtimeApi = runtimeConfig && runtimeConfig.apiBaseUrl;
 const API_URL = String(runtimeApi || import.meta.env.VITE_API_URL || ((window.location.protocol === 'http:' || window.location.protocol === 'https:') ? window.location.origin : '')).replace(/\/$/, '');
+const APP_VERSION = '1.0.0';
+const REPOSITORY_URL = 'https://github.com/Deimisfd/DG-Educa-o-DG-IA';
+const REMOTE_VERSION_URL = 'https://raw.githubusercontent.com/Deimisfd/DG-Educa-o-DG-IA/main/public/version.json';
+
+function isNewerVersion(remote: string, current: string) {
+  const toParts = (value: string) => value.split('.').map(part => Number.parseInt(part, 10) || 0);
+  const a = toParts(remote);
+  const b = toParts(current);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const left = a[i] || 0;
+    const right = b[i] || 0;
+    if (left !== right) return left > right;
+  }
+  return false;
+}
+
 
 export default function App() {
   const [selectedRole, setSelectedRole] = useState<AccessRole>('STUDENT');
@@ -34,6 +50,25 @@ export default function App() {
   const [question, setQuestion] = useState('');
   const [messages, setMessages] = useState<string[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const checkForUpdate = async () => {
+      try {
+        const response = await fetch(REMOTE_VERSION_URL + '?check=' + Date.now(), { cache: 'no-store' });
+        if (!response.ok) return;
+        const release = await response.json();
+        if (!active || typeof release.version !== 'string') return;
+        if (isNewerVersion(release.version, APP_VERSION)) {
+          window.location.assign(REPOSITORY_URL);
+        }
+      } catch {
+        // Sem conexão, mantém o aplicativo aberto normalmente.
+      }
+    };
+    void checkForUpdate();
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (!token || !API_URL) return;
