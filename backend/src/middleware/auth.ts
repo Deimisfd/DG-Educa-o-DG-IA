@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
+import { createHash } from 'node:crypto';
 import { prisma } from '../server.js';
 import type { Role } from '@prisma/client';
 
@@ -11,8 +12,9 @@ export function requireAuth(req: Request, res: Response, next: NextFunction) {
   const token = header?.startsWith('Bearer ') ? header.slice(7) : '';
   if (!token || !process.env.JWT_SECRET) return res.status(401).json({ error: 'Autenticação necessária.' });
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET) as { sub: string; sessionId: string };
-    prisma.session.findFirst({ where: { id: payload.sessionId, userId: payload.sub, expiresAt: { gt: new Date() } } })
+    const payload = jwt.verify(token, process.env.JWT_SECRET) as { sub: string; sessionId: string; sid: string };
+    const tokenHash = createHash('sha256').update(payload.sid).digest('hex');
+    prisma.session.findFirst({ where: { id: payload.sessionId, userId: payload.sub, tokenHash, expiresAt: { gt: new Date() } } })
       .then(async (session) => {
         if (!session) return res.status(401).json({ error: 'Sessão expirada.' });
         const user = await prisma.user.findUnique({ where: { id: payload.sub } });
