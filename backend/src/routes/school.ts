@@ -18,7 +18,13 @@ async function studentCanSee(userId: string, studentUserId: string) {
 schoolRouter.get('/activities', async (req, res, next) => {
   try {
     const user = req.authUser!;
-    if (user.role === 'ADMIN' || user.role === 'STAFF') {
+    if (user.role === 'ADMIN') {
+      const activities = await prisma.activity.findMany({ include: { schoolClass: true }, orderBy: { createdAt: 'desc' } });
+      return res.json({ activities });
+    }
+    if (user.role === 'STAFF') {
+      const staff = await prisma.staffProfile.findUnique({ where: { userId: user.id } });
+      if (!staff?.permissions.includes('activities:read')) return res.status(403).json({ error: 'Permissão activities:read necessária.' });
       const activities = await prisma.activity.findMany({ include: { schoolClass: true }, orderBy: { createdAt: 'desc' } });
       return res.json({ activities });
     }
@@ -57,7 +63,10 @@ schoolRouter.get('/students/:studentUserId/grades', async (req, res, next) => {
   try {
     const user = req.authUser!;
     const studentUserId = req.params.studentUserId;
-    if (!(user.role === 'ADMIN' || user.role === 'STAFF' || await studentCanSee(user.id, studentUserId))) return res.status(403).json({ error: 'Você não tem acesso às notas deste aluno.' });
+    if (user.role === 'STAFF') {
+      const staff = await prisma.staffProfile.findUnique({ where: { userId: user.id } });
+      if (!staff?.permissions.includes('grades:read')) return res.status(403).json({ error: 'Permissão grades:read necessária.' });
+    } else if (user.role !== 'ADMIN' && !(await studentCanSee(user.id, studentUserId))) return res.status(403).json({ error: 'Você não tem acesso às notas deste aluno.' });
     const grades = await prisma.grade.findMany({ where: { studentUserId }, orderBy: { createdAt: 'desc' } });
     return res.json({ grades });
   } catch (error) { next(error); }
@@ -78,7 +87,13 @@ schoolRouter.post('/students/:studentUserId/grades', allowRoles('TEACHER', 'ADMI
 schoolRouter.get('/calendar', async (req, res, next) => {
   try {
     const user = req.authUser!;
-    if (user.role === 'ADMIN' || user.role === 'STAFF') {
+    if (user.role === 'ADMIN') {
+      const events = await prisma.schoolEvent.findMany({ orderBy: { startsAt: 'asc' } });
+      return res.json({ events });
+    }
+    if (user.role === 'STAFF') {
+      const staff = await prisma.staffProfile.findUnique({ where: { userId: user.id } });
+      if (!staff?.permissions.includes('calendar:read')) return res.status(403).json({ error: 'Permissão calendar:read necessária.' });
       const events = await prisma.schoolEvent.findMany({ orderBy: { startsAt: 'asc' } });
       return res.json({ events });
     }
