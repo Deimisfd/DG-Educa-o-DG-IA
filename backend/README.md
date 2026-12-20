@@ -36,9 +36,11 @@ As rotas protegidas exigem `Authorization: Bearer <token>`.
 
 ## Identificadores e perfis
 
-A interface solicita RA para estudante e RG para professor, responsável, gestor e administrador. A API recebe o identificador no campo `identifier`, juntamente com `role` e `password`, e procura o cadastro pela combinação de perfil e `loginIdentifier`.
+A interface solicita RA para estudante e RG para professor, responsável, gestor e administrador. A API recebe `identifier`, `role` e `password`. A busca é sempre limitada ao perfil informado: `STUDENT`, `TEACHER`, `GUARDIAN`, `STAFF` ou `ADMIN`.
 
-O campo `loginIdentifier` precisa ser preenchido corretamente no banco para cada conta. A API não valida, por si só, se o valor informado é um RA ou RG válido emitido por uma instituição. O e-mail é um dado de cadastro/contato e não é usado como identificador nessa rota de login.
+A comparação do identificador normaliza letras para maiúsculas e remove espaços, pontos, hífens e barras. Zeros à esquerda e letras (inclusive dígito `X`) são preservados. Para estudantes, a API procura o RA nos campos `User.ra`, `StudentProfile.registrationCode` e `User.loginIdentifier`, permitindo cadastros legados. Para os outros quatro perfis, procura `User.loginIdentifier`, que deve conter o RG completo cadastrado pela instituição. Se mais de uma conta do mesmo perfil corresponder ao identificador normalizado, a API bloqueia o login e solicita revisão do cadastro. A senha continua obrigatória e é verificada por bcrypt.
+
+A API não inventa nem calcula dígitos verificadores, não valida a emissão oficial de RA/RG e não presume que todos os estados usem o mesmo padrão documental. O e-mail é dado de contato e não substitui o identificador. O perfil salvo no banco é a autoridade: o sistema nunca converte automaticamente uma conta de um perfil para outro.
 
 ## Segurança implementada e pendências
 
