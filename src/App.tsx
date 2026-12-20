@@ -194,7 +194,7 @@ export default function App() {
     <div className="auth-roles">{roles.map(r => <button type="button" key={r.value} className={selectedRole===r.value?'auth-role active':'auth-role'} onClick={()=>{setSelectedRole(r.value);setError('')}}><r.icon size={19}/><span>{r.label}</span></button>)}</div>
     <form onSubmit={signIn} className="auth-form">
       <div className="identifier-fields">
-        <label>{selectedRole === 'STUDENT' ? 'Número do RA' : 'Número do RG'}<input type="text" inputMode="numeric" autoComplete="username" value={identifierNumber} onChange={e=>setIdentifierNumber(e.target.value.replace(/\\D/g,'').slice(0,20))} placeholder="Somente números" pattern="[0-9]{1,20}" title="Digite somente números." required /></label>
+        <label>{selectedRole === 'STUDENT' ? 'Número do RA' : 'Número do RG'}<input type="text" inputMode="numeric" autoComplete="username" value={identifierNumber} onChange={e=>setIdentifierNumber(e.target.value.replace(/\D/g,'').slice(0,20))} placeholder="Somente números" pattern="[0-9]{1,20}" title="Digite somente números." required /></label>
         <label className="digit-field">Dígito<input type="text" inputMode="text" value={identifierDigit} onChange={e=>setIdentifierDigit(e.target.value.toUpperCase().replace(/[^0-9X]/g,'').slice(0,1))} placeholder="0–9 ou X" pattern="[0-9Xx]" title="Informe um dígito numérico ou X, conforme o documento." required /></label>
         <label className="uf-field">UF emissora<select value={stateUf} onChange={e=>setStateUf(e.target.value)} required>{brazilianStates.map(([uf,name])=><option key={uf} value={uf}>{uf} — {name}</option>)}</select></label>
       </div>
