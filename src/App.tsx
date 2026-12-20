@@ -28,7 +28,7 @@ function normalizeAccessRole(value: unknown): AccessRole | null {
   return aliases[normalized] ?? null;
 }
 
-const brazilianStates = [
+const brazilianStates = ([
   ['AC','Acre'],['AL','Alagoas'],['AM','Amazonas'],['AP','Amapá'],['BA','Bahia'],
   ['CE','Ceará'],['DF','Distrito Federal'],['ES','Espírito Santo'],['GO','Goiás'],
   ['MA','Maranhão'],['MG','Minas Gerais'],['MS','Mato Grosso do Sul'],['MT','Mato Grosso'],
@@ -36,7 +36,7 @@ const brazilianStates = [
   ['RJ','Rio de Janeiro'],['RN','Rio Grande do Norte'],['RO','Rondônia'],['RR','Roraima'],
   ['RS','Rio Grande do Sul'],['SC','Santa Catarina'],['SE','Sergipe'],['SP','São Paulo'],
   ['TO','Tocantins']
-] as const;
+] as const).slice().sort(([ufA], [ufB]) => ufA.localeCompare(ufB, 'pt-BR'));
 
 const nav = [
   { label: 'Início', icon: Home },
@@ -76,7 +76,7 @@ const educationalPlatforms = [
 const runtimeConfig = (window as any).__AURA_CONFIG__;
 const runtimeApi = runtimeConfig && runtimeConfig.apiBaseUrl;
 const API_URL = String(runtimeApi || import.meta.env.VITE_API_URL || ((window.location.protocol === 'http:' || window.location.protocol === 'https:') ? window.location.origin : '')).replace(/\/$/, '');
-const APP_VERSION = '1.0.3';
+const APP_VERSION = '1.0.4';
 const REPOSITORY_URL = 'https://github.com/Deimisfd/DG-Educa-o-DG-IA';
 const REMOTE_VERSION_URL = 'https://raw.githubusercontent.com/Deimisfd/DG-Educa-o-DG-IA/main/public/version.json';
 
