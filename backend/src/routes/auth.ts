@@ -26,7 +26,7 @@ authRouter.post('/login', async (req, res, next) => {
     const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 7);
     await prisma.session.create({ data: { id: sessionId, tokenHash, userId: user.id, expiresAt } });
     const token = jwt.sign({ sub: user.id, sessionId, sid: rawSession }, process.env.JWT_SECRET, { expiresIn: '7d' });
-    return res.json({ token, expiresAt, user: { id: user.id, name: user.name, email: user.email, ra: user.ra, role: user.role } });
+    return res.json({ token, expiresAt, user: { id: user.id, name: user.name, email: user.email, ra: user.ra, loginIdentifier: user.loginIdentifier, role: user.role } });
   } catch (error) { next(error); }
 });
 
