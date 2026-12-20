@@ -1,4 +1,4 @@
-name: DG Educação - validar e compilar
+name: Script DG - validar e compilar APK
 
 on:
   workflow_dispatch:
@@ -56,12 +56,12 @@ jobs:
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug
 
-      - name: Publish APK on repository homepage
+      - name: Publish Script DG APK on repository homepage
         run: |
           mkdir -p public/download
-          cp android/app/build/outputs/apk/debug/app-debug.apk public/download/DG-Educacao.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk public/download/Script-DG.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/download/DG-Educacao.apk
-          git commit -m "Publish latest DG Educação APK [skip ci]" || echo "APK sem alteração."
+          git add public/download/Script-DG.apk
+          git commit -m "Publish latest Script DG APK [skip ci]" || echo "APK sem alteração."
           git push
