@@ -125,3 +125,11 @@ Não publique senhas, tokens, chaves de API ou dados pessoais reais de estudante
 - Credenciais incorretas exibem uma mensagem de falha abaixo dos campos, sem revelar se o identificador existe.
 - Se a senha estiver correta, mas o perfil selecionado não corresponder ao cadastro, o sistema informa qual perfil deve ser selecionado.
 - O acesso só é concedido a contas ativas com senha válida. A UF informada ainda não é conferida contra um campo de UF armazenado no cadastro do banco de dados.
+
+
+### Módulos escolares da versão 1.0.6
+- Catálogo de plataformas com busca por nome, área e público-alvo.
+- Área Minhas atividades consulta atividades publicadas pela API escolar e oferece um atalho de apoio ao estudo; não envia respostas nem conclui tarefas em plataformas externas.
+- Área Boletim consulta notas do próprio estudante quando a API retorna dados autorizados.
+- Calendário consulta eventos escolares cadastrados no servidor.
+- A exibição depende de API implantada, autenticação válida, dados cadastrados e permissões institucionais. O catálogo ainda direciona ao portal oficial geral; atalhos específicos e integrações de cada fornecedor dependem de URLs e APIs oficiais confirmadas.
