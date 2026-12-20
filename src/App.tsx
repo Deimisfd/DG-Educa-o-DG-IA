@@ -3,7 +3,7 @@ import { BookOpen, GraduationCap, Users, ShieldCheck, Bot, Home, CalendarDays, C
 
 type AccessRole = 'STUDENT' | 'TEACHER' | 'STAFF' | 'ADMIN' | 'GUARDIAN';
 type RoleOption = { label: string; value: AccessRole; icon: typeof GraduationCap; desc: string };
-type SessionUser = { id: string; name: string; email: string; role: AccessRole };
+type SessionUser = { id: string; name: string; email: string; ra: string; role: AccessRole };
 const roles: RoleOption[] = [
   { label: 'Estudante', value: 'STUDENT', icon: GraduationCap, desc: 'Aulas, atividades e progresso' },
   { label: 'Professor', value: 'TEACHER', icon: BookOpen, desc: 'Turmas, conteúdos e avaliações' },
@@ -11,14 +11,14 @@ const roles: RoleOption[] = [
   { label: 'Administrador', value: 'ADMIN', icon: ShieldCheck, desc: 'Administração da plataforma' },
   { label: 'Responsável', value: 'GUARDIAN', icon: Users, desc: 'Acompanhamento escolar' }
 ];
-const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '');
+const runtimeApi = (window as Window & { __AURA_CONFIG__?: { apiBaseUrl?: string } }).__AURA_CONFIG__?.apiBaseUrl;\nconst API_URL = (runtimeApi || (import.meta.env.VITE_API_URL as string | undefined) || (window.location.protocol === 'http:' || window.location.protocol === 'https:' ? window.location.origin : '')).replace(/\\/$/, '');
 const nav = [{label:'Início',icon:Home},{label:'Minhas atividades',icon:ClipboardList},{label:'Calendário',icon:CalendarDays},{label:'AURA IA',icon:Bot}];
 
 export default function App() {
   const [selectedRole, setSelectedRole] = useState<AccessRole>('STUDENT');
   const [user, setUser] = useState<SessionUser | null>(null);
   const [token, setToken] = useState<string>(() => localStorage.getItem('aura-aprender-token') ?? '');
-  const [email, setEmail] = useState('');
+  const [ra, setRa] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -41,12 +41,12 @@ export default function App() {
   async function signIn(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError('');
-    if (!API_URL) { setError('Servidor ainda não conectado. Configure VITE_API_URL com o endereço HTTPS da API do AURA Aprender.'); return; }
+    if (!API_URL) { setError('O serviço de autenticação ainda não está disponível neste dispositivo.'); return; }
     setBusy(true);
     try {
       const response = await fetch(API_URL + '/api/auth/login', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim(), password })
+        body: JSON.stringify({ ra: ra.trim(), password })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Não foi possível entrar. Confira os dados.');
@@ -83,7 +83,7 @@ export default function App() {
     <div className="brand auth-brand"><div className="brand-mark">AU</div><div><b>AURA Aprender</b><small>Aprender • Evoluir • Conquistar</small></div></div>
     <span className="eyebrow">ACESSO À PLATAFORMA</span><h1>Conectar ao AURA Aprender</h1><p className="muted">Selecione seu perfil e entre com a conta cadastrada pela instituição.</p>
     <div className="auth-roles">{roles.map(r => <button type="button" key={r.value} className={selectedRole===r.value?'auth-role active':'auth-role'} onClick={()=>{setSelectedRole(r.value);setError('')}}><r.icon size={19}/><span>{r.label}</span></button>)}</div>
-    <form onSubmit={signIn} className="auth-form"><label>E-mail<input type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} placeholder="seuemail@exemplo.com" required /></label><label>Senha<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Digite sua senha" required /></label>
+    <form onSubmit={signIn} className="auth-form"><label>RA<input type="text" inputMode="numeric" autoComplete="username" value={ra} onChange={e=>setRa(e.target.value.replace(/\\s/g,''))} placeholder="Digite seu RA" required /></label><label>Senha<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Digite sua senha" required /></label>
       {error && <div className="auth-error" role="alert">{error}</div>}
       <button className="primary-button" type="submit" disabled={busy}>{busy?'Conectando...':<> <LockKeyhole size={17}/> Conectar como {roles.find(r=>r.value===selectedRole)?.label}</>}</button>
     </form>
@@ -93,7 +93,7 @@ export default function App() {
   return <div className="app-shell">
     <aside className={menuOpen ? 'sidebar open' : 'sidebar'}>
       <div className="brand"><div className="brand-mark">AU</div><div><b>AURA Aprender</b><small>Aprender • Evoluir • Conquistar</small></div></div>
-      <div className="role-label">PERFIL CONECTADO</div><div className="connected-user"><b>{user.name}</b><small>{roles.find(r=>r.value===user.role)?.label} • {user.email}</small></div>
+      <div className="role-label">PERFIL CONECTADO</div><div className="connected-user"><b>{user.name}</b><small>{roles.find(r=>r.value===user.role)?.label} • RA: {user.ra}</small></div>
       <div className="role-label">MENU</div>
       <nav>{nav.map(n=><button key={n.label} className={page===n.label?'nav-item selected':'nav-item'} onClick={()=>{setPage(n.label);setMenuOpen(false)}}><n.icon size={18}/>{n.label}<ChevronRight size={15}/></button>)}</nav>
       <div className="sidebar-bottom"><span className="online-dot"/> Sessão autenticada <button className="logout" onClick={signOut} disabled={busy}><LogOut size={16}/> Sair da conta</button></div>
