@@ -39,7 +39,7 @@ O backend autentica por perfil e senha. Para estudante, procura o RA em `User.ra
 
 **Importante:** o GitHub hospeda o arquivo, mas não instala o aplicativo no celular nem pode forçar a instalação. O Android sempre exige a confirmação do usuário e pode bloquear a instalação conforme as configurações de segurança do aparelho. Se o download apresentar erro ou ficar incompleto, exclua a cópia incompleta e tente novamente com uma conexão estável. Não instale arquivos incompletos.
 
-O workflow do GitHub Actions valida o projeto e gera um APK Android de depuração, publicado em `public/download/Aura-Script.apk`. A versão atual do código é `1.0.1`. O aplicativo consulta `public/version.json` ao iniciar; se a versão remota for superior à versão instalada, redireciona para a página deste repositório no GitHub. Se estiver sem internet, continua abrindo normalmente. Para cada nova versão, atualize a versão no aplicativo e no arquivo `public/version.json`. Consulte [GitHub Actions](https://github.com/Deimisfd/DG-Educa-o-DG-IA/actions) para verificar o resultado da execução mais recente. APK de depuração não é versão assinada para distribuição na Google Play.
+O workflow do GitHub Actions valida o projeto e gera um APK Android de depuração, publicado em `public/download/Aura-Script.apk`. A versão atual do código é `1.0.2`. O aplicativo consulta `public/version.json` ao iniciar; se a versão remota for superior à versão instalada, redireciona para a página deste repositório no GitHub. Se estiver sem internet, continua abrindo normalmente. Para cada nova versão, atualize a versão no aplicativo e no arquivo `public/version.json`. Consulte [GitHub Actions](https://github.com/Deimisfd/DG-Educa-o-DG-IA/actions) para verificar o resultado da execução mais recente. APK de depuração não é versão assinada para distribuição na Google Play.
 
 ## Funcionalidades presentes no código
 
@@ -84,8 +84,14 @@ A área **Plataformas** do aplicativo organiza atalhos e informações sobre rec
 - Projeto de Empreendedorismo
 - Prontos pro Mundo
 - Elefante Letrado
+- Wizard (também citado no guia de navegação de 2025)
+- Me Salva! (também citado no guia de navegação de 2025)
+- SFA Redações (guia de navegação de 2025)
+- SFA Provas (guia de navegação de 2025)
+- SFA Tarefas (guia de navegação de 2025)
+- CMSP — Centro de Mídias (guia de navegação de 2025)
 
-A disponibilidade varia por série, turma, etapa e critérios de elegibilidade. O aplicativo também apresenta um atalho para o portal oficial: https://saladofuturo.educacao.sp.gov.br/. Os cartões são um catálogo de navegação; não representam integração técnica com os sistemas da Seduc-SP, não importam notas ou presença e não substituem a autenticação oficial.
+A área Plataformas agora mostra os itens identificados nos materiais oficiais consultados e cada cartão abre o portal oficial da Sala do Futuro para que a pessoa escolha o serviço disponível após a autenticação institucional. A disponibilidade varia por série, turma, etapa, perfil e critérios de elegibilidade. A lista combina o documento orientador de plataformas de 2026 com nomes que ainda aparecem no guia de navegação de 2025; isso não confirma que todos permaneçam ativos em 2026. Os cartões não são integrações técnicas individuais, não importam notas, tarefas ou presença e não substituem a autenticação oficial.
 
 Fontes oficiais consultadas:
 - Documento Orientador de Plataformas Educacionais (Seduc-SP, fevereiro de 2026): https://midiasstoragesec.blob.core.windows.net/001/2026/02/plataformas-educacionais-speak-1.pdf
