@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, GraduationCap, Users, ShieldCheck, Bot, Home, CalendarDays, ClipboardList, Bell, Menu, LogOut, Send, ChevronRight, Sparkles, Server, LockKeyhole } from 'lucide-react';
+import { BookOpen, GraduationCap, Users, ShieldCheck, Bot, Home, CalendarDays, ClipboardList, Bell, Menu, LogOut, Send, ChevronRight, Sparkles, Server, LockKeyhole, Layers, ExternalLink } from 'lucide-react';
 
 type AccessRole = 'STUDENT' | 'TEACHER' | 'STAFF' | 'ADMIN' | 'GUARDIAN';
 type RoleOption = { label: string; value: AccessRole; icon: typeof GraduationCap; desc: string };
@@ -15,7 +15,28 @@ const nav = [
   { label: 'Início', icon: Home },
   { label: 'Minhas atividades', icon: ClipboardList },
   { label: 'Calendário', icon: CalendarDays },
-  { label: 'AURA IA', icon: Bot }
+  { label: 'AURA IA', icon: Bot },
+  { label: 'Plataformas', icon: Layers }
+];
+
+const officialPortal = 'https://saladofuturo.educacao.sp.gov.br/';
+
+const educationalPlatforms = [
+  { name: 'Tarefa SP', area: 'Atividades e tarefas digitais', audience: 'Estudantes e professores' },
+  { name: 'Materiais Digitais', area: 'Materiais de apoio às aulas', audience: 'Estudantes e professores' },
+  { name: 'Redação Paulista', area: 'Produção e acompanhamento de redações', audience: 'Anos finais do EF e Ensino Médio' },
+  { name: 'Prova Paulista', area: 'Avaliações da rede estadual', audience: 'Conforme etapa e calendário escolar' },
+  { name: 'Plataformas de Aprendizagem', area: 'Catálogo de ferramentas educacionais', audience: 'Conforme turma e elegibilidade' },
+  { name: 'Speak', area: 'Aprendizagem de língua inglesa', audience: '7º ano do EF à 3ª série do EM, conforme oferta' },
+  { name: 'Leia SP', area: 'Leitura e atividades de língua portuguesa', audience: 'Anos finais do EF e Ensino Médio' },
+  { name: 'Matific', area: 'Aprendizagem de matemática', audience: 'Conforme etapa e oferta da rede' },
+  { name: 'Robótica (MakeCode)', area: 'Programação e projetos de robótica', audience: 'Anos finais do EF e Ensino Médio' },
+  { name: 'Altura', area: 'Plataforma educacional digital', audience: 'Conforme etapa e oferta da rede' },
+  { name: 'Khan Academy', area: 'Trilhas e exercícios de aprendizagem', audience: 'Ensino Médio' },
+  { name: 'Prepara SP', area: 'Preparação para vestibulares, Provão Paulista e ENEM', audience: '2ª e 3ª séries do Ensino Médio' },
+  { name: 'Projeto de Empreendedorismo', area: 'Conteúdos de empreendedorismo', audience: '3ª série do itinerário de exatas' },
+  { name: 'Prontos pro Mundo', area: 'Aprofundamento intensivo de inglês', audience: 'Estudantes elegíveis pelo programa' },
+  { name: 'Elefante Letrado', area: 'Leitura e alfabetização', audience: 'Anos iniciais do Ensino Fundamental' }
 ];
 
 const runtimeConfig = (window as any).__AURA_CONFIG__;
@@ -148,6 +169,12 @@ export default function App() {
       <section className="cards"><article className="feature-card"><div className="card-icon blue"><ClipboardList/></div><h3>Atividades</h3><p>Consulte tarefas e acompanhe o que precisa ser feito.</p><button onClick={()=>setPage('Minhas atividades')}>Acessar <ChevronRight size={16}/></button></article><article className="feature-card"><div className="card-icon purple"><CalendarDays/></div><h3>Calendário</h3><p>Visualize datas importantes e organize sua rotina.</p><button onClick={()=>setPage('Calendário')}>Acessar <ChevronRight size={16}/></button></article><article className="feature-card"><div className="card-icon cyan"><Bot/></div><h3>AURA IA</h3><p>Assistente de apoio aos estudos, com orientação educacional.</p><button onClick={()=>setPage('AURA IA')}>Conversar <ChevronRight size={16}/></button></article></section></>}
       {page==='Minhas atividades' && <section className="panel"><span className="eyebrow">ORGANIZAÇÃO</span><h2>Minhas atividades</h2><p className="muted">As atividades da sua turma aparecerão aqui quando os dados escolares forem cadastrados no servidor.</p><div className="empty-state"><ClipboardList size={34}/><b>Nenhuma atividade cadastrada</b><span>Este espaço está pronto para receber atividades.</span></div></section>}
       {page==='Calendário' && <section className="panel"><span className="eyebrow">PLANEJAMENTO</span><h2>Calendário escolar</h2><div className="empty-state"><CalendarDays size={34}/><b>Calendário aguardando configuração</b><span>Datas e eventos serão exibidos após serem cadastrados.</span></div></section>}
+      {page==='Plataformas' && <section className="panel platforms-panel">
+        <div className="platforms-heading"><div><span className="eyebrow">ECOSSISTEMA EDUCACIONAL</span><h2>Plataformas da rede estadual</h2><p className="muted">Catálogo de ferramentas identificadas nos materiais oficiais da Secretaria da Educação de São Paulo. A disponibilidade depende da série, turma, perfil e elegibilidade.</p></div></div>
+        <a className="official-portal-button" href={officialPortal} target="_blank" rel="noreferrer"><ExternalLink size={17}/> Abrir Sala do Futuro oficial</a>
+        <div className="platform-grid">{educationalPlatforms.map(platform=><article className="platform-card" key={platform.name}><div className="platform-card-icon"><Layers size={18}/></div><h3>{platform.name}</h3><p>{platform.area}</p><small>{platform.audience}</small><span className="platform-access">Acesso pelo portal oficial</span></article>)}</div>
+        <p className="platforms-note">O Aura Script organiza os atalhos e as informações. O acesso às contas, atividades e dados continua sendo realizado no ambiente oficial da Secretaria. Não há integração direta com os sistemas internos nem sincronização automática de notas ou presença nesta versão.</p>
+      </section>}
       {page==='AURA IA' && <section className="panel ai-panel"><div className="ai-title"><div className="card-icon purple"><Bot/></div><div><span className="eyebrow">ASSISTENTE EDUCACIONAL</span><h2>AURA IA</h2></div><span className="status">Serviço não configurado</span></div><p className="muted">A autenticação está ativa, mas o serviço de IA precisa de uma integração própria no servidor.</p><div className="chat-log">{messages.length===0?<div className="empty-state"><Sparkles size={30}/><b>Como posso apoiar seus estudos?</b><span>Ex.: explique fotossíntese de um jeito simples.</span></div>:messages.map((m,i)=><div className="chat-message" key={i}><b>Você</b><p>{m}</p><small>Mensagem local — IA ainda não conectada.</small></div>)}</div><div className="chat-input"><input value={question} onChange={e=>setQuestion(e.target.value)} onKeyDown={e=>e.key==='Enter'&&send()} placeholder="Digite sua pergunta..."/><button onClick={send} aria-label="Enviar"><Send size={18}/></button></div></section>}
       <footer>Aura Script <span>•</span> Plataforma em desenvolvimento</footer>
     </main>
