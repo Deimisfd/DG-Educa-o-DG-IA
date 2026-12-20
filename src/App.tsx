@@ -28,6 +28,16 @@ function normalizeAccessRole(value: unknown): AccessRole | null {
   return aliases[normalized] ?? null;
 }
 
+const brazilianStates = [
+  ['AC','Acre'],['AL','Alagoas'],['AP','Amapá'],['AM','Amazonas'],['BA','Bahia'],
+  ['CE','Ceará'],['DF','Distrito Federal'],['ES','Espírito Santo'],['GO','Goiás'],
+  ['MA','Maranhão'],['MT','Mato Grosso'],['MS','Mato Grosso do Sul'],['MG','Minas Gerais'],
+  ['PA','Pará'],['PB','Paraíba'],['PR','Paraná'],['PE','Pernambuco'],['PI','Piauí'],
+  ['RJ','Rio de Janeiro'],['RN','Rio Grande do Norte'],['RS','Rio Grande do Sul'],
+  ['RO','Rondônia'],['RR','Roraima'],['SC','Santa Catarina'],['SP','São Paulo'],
+  ['SE','Sergipe'],['TO','Tocantins']
+] as const;
+
 const nav = [
   { label: 'Início', icon: Home },
   { label: 'Minhas atividades', icon: ClipboardList },
@@ -66,7 +76,7 @@ const educationalPlatforms = [
 const runtimeConfig = (window as any).__AURA_CONFIG__;
 const runtimeApi = runtimeConfig && runtimeConfig.apiBaseUrl;
 const API_URL = String(runtimeApi || import.meta.env.VITE_API_URL || ((window.location.protocol === 'http:' || window.location.protocol === 'https:') ? window.location.origin : '')).replace(/\/$/, '');
-const APP_VERSION = '1.0.2';
+const APP_VERSION = '1.0.3';
 const REPOSITORY_URL = 'https://github.com/Deimisfd/DG-Educa-o-DG-IA';
 const REMOTE_VERSION_URL = 'https://raw.githubusercontent.com/Deimisfd/DG-Educa-o-DG-IA/main/public/version.json';
 
@@ -87,7 +97,9 @@ export default function App() {
   const [selectedRole, setSelectedRole] = useState<AccessRole>('STUDENT');
   const [user, setUser] = useState<SessionUser | null>(null);
   const [token, setToken] = useState<string>(() => localStorage.getItem('aura-aprender-token') ?? '');
-  const [identifier, setIdentifier] = useState('');
+  const [identifierNumber, setIdentifierNumber] = useState('');
+  const [identifierDigit, setIdentifierDigit] = useState('');
+  const [stateUf, setStateUf] = useState('SP');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -136,7 +148,7 @@ export default function App() {
     try {
       const response = await fetch(API_URL + '/api/auth/login', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier: identifier.trim(), role: selectedRole, password })
+        body: JSON.stringify({ identifier: `${identifierNumber.trim()}-${identifierDigit.trim().toUpperCase()}`, stateUf, role: selectedRole, password })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Não foi possível entrar. Confira os dados.');
@@ -180,7 +192,13 @@ export default function App() {
     <div className="brand auth-brand"><div className="brand-mark">AU</div><div><b>Aura Script</b><small>Aprender • Evoluir • Conquistar</small></div></div>
     <span className="eyebrow">ACESSO À PLATAFORMA</span><h1>Entrar no Aura Script</h1><p className="muted">Selecione seu perfil e entre com a conta cadastrada pela instituição.</p>
     <div className="auth-roles">{roles.map(r => <button type="button" key={r.value} className={selectedRole===r.value?'auth-role active':'auth-role'} onClick={()=>{setSelectedRole(r.value);setError('')}}><r.icon size={19}/><span>{r.label}</span></button>)}</div>
-    <form onSubmit={signIn} className="auth-form"><label>{selectedRole === 'STUDENT' ? 'RA do aluno' : 'RG'}<input type="text" inputMode={selectedRole === 'STUDENT' ? 'numeric' : 'text'} autoComplete="username" value={identifier} onChange={e=>setIdentifier(e.target.value.trimStart())} placeholder={selectedRole === 'STUDENT' ? 'Digite seu RA' : 'Digite seu RG'} required /></label><label>Senha<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Digite sua senha" required /></label>
+    <form onSubmit={signIn} className="auth-form">
+      <div className="identifier-fields">
+        <label>{selectedRole === 'STUDENT' ? 'Número do RA' : 'Número do RG'}<input type="text" inputMode="numeric" autoComplete="username" value={identifierNumber} onChange={e=>setIdentifierNumber(e.target.value.replace(/\\D/g,'').slice(0,20))} placeholder="Somente números" pattern="[0-9]{1,20}" title="Digite somente números." required /></label>
+        <label className="digit-field">Dígito<input type="text" inputMode="text" value={identifierDigit} onChange={e=>setIdentifierDigit(e.target.value.toUpperCase().replace(/[^0-9X]/g,'').slice(0,1))} placeholder="0–9 ou X" pattern="[0-9Xx]" title="Informe um dígito numérico ou X, conforme o documento." required /></label>
+        <label className="uf-field">UF emissora<select value={stateUf} onChange={e=>setStateUf(e.target.value)} required>{brazilianStates.map(([uf,name])=><option key={uf} value={uf}>{uf} — {name}</option>)}</select></label>
+      </div>
+      <label>Senha<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Digite sua senha" required /></label>
       {error && <div className="auth-error" role="alert">{error}</div>}
       <button className="primary-button" type="submit" disabled={busy}>{busy?'Conectando...':<> <LockKeyhole size={17}/> Conectar como {roles.find(r=>r.value===selectedRole)?.label}</>}</button>
     </form>
