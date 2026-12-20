@@ -12,12 +12,12 @@ const roles: RoleOption[] = [
   { label: 'Responsável', value: 'GUARDIAN', icon: Users, desc: 'Acompanhamento escolar' }
 ];
 const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '');
-const nav = [{label:'Início',icon:Home},{label:'Minhas atividades',icon:ClipboardList},{label:'Calendário',icon:CalendarDays},{label:'DG IA',icon:Bot}];
+const nav = [{label:'Início',icon:Home},{label:'Minhas atividades',icon:ClipboardList},{label:'Calendário',icon:CalendarDays},{label:'AURA IA',icon:Bot}];
 
 export default function App() {
   const [selectedRole, setSelectedRole] = useState<AccessRole>('STUDENT');
   const [user, setUser] = useState<SessionUser | null>(null);
-  const [token, setToken] = useState<string>(() => localStorage.getItem('dg-aprender-token') ?? '');
+  const [token, setToken] = useState<string>(() => localStorage.getItem('aura-aprender-token') ?? '');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -35,13 +35,13 @@ export default function App() {
         const data = await response.json();
         setUser(data.user);
       })
-      .catch(() => { localStorage.removeItem('dg-aprender-token'); setToken(''); setUser(null); });
+      .catch(() => { localStorage.removeItem('aura-aprender-token'); setToken(''); setUser(null); });
   }, [token]);
 
   async function signIn(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError('');
-    if (!API_URL) { setError('Servidor ainda não conectado. Configure VITE_API_URL com o endereço HTTPS da API do DG Aprender.'); return; }
+    if (!API_URL) { setError('Servidor ainda não conectado. Configure VITE_API_URL com o endereço HTTPS da API do AURA Aprender.'); return; }
     setBusy(true);
     try {
       const response = await fetch(API_URL + '/api/auth/login', {
@@ -51,7 +51,7 @@ export default function App() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Não foi possível entrar. Confira os dados.');
       if (data.user?.role !== selectedRole) throw new Error('Este cadastro não pertence ao perfil selecionado. Escolha o perfil correto.');
-      localStorage.setItem('dg-aprender-token', data.token);
+      localStorage.setItem('aura-aprender-token', data.token);
       setToken(data.token);
       setUser(data.user);
       setPassword('');
@@ -66,7 +66,7 @@ export default function App() {
     try {
       if (API_URL && currentToken) await fetch(API_URL + '/api/auth/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + currentToken } });
     } catch { /* A sessão local será encerrada mesmo sem rede. */ }
-    localStorage.removeItem('dg-aprender-token');
+    localStorage.removeItem('aura-aprender-token');
     setToken('');
     setUser(null);
     setPassword('');
@@ -80,8 +80,8 @@ export default function App() {
   const send = () => { const value = question.trim(); if (!value) return; setMessages(m => [...m, value]); setQuestion(''); };
 
   if (!user) return <div className="auth-shell"><section className="auth-card">
-    <div className="brand auth-brand"><div className="brand-mark">DG</div><div><b>DG Aprender</b><small>Aprender • Evoluir • Conquistar</small></div></div>
-    <span className="eyebrow">ACESSO À PLATAFORMA</span><h1>Conectar ao DG Aprender</h1><p className="muted">Selecione seu perfil e entre com a conta cadastrada pela instituição.</p>
+    <div className="brand auth-brand"><div className="brand-mark">AU</div><div><b>AURA Aprender</b><small>Aprender • Evoluir • Conquistar</small></div></div>
+    <span className="eyebrow">ACESSO À PLATAFORMA</span><h1>Conectar ao AURA Aprender</h1><p className="muted">Selecione seu perfil e entre com a conta cadastrada pela instituição.</p>
     <div className="auth-roles">{roles.map(r => <button type="button" key={r.value} className={selectedRole===r.value?'auth-role active':'auth-role'} onClick={()=>{setSelectedRole(r.value);setError('')}}><r.icon size={19}/><span>{r.label}</span></button>)}</div>
     <form onSubmit={signIn} className="auth-form"><label>E-mail<input type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} placeholder="seuemail@exemplo.com" required /></label><label>Senha<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Digite sua senha" required /></label>
       {error && <div className="auth-error" role="alert">{error}</div>}
@@ -92,7 +92,7 @@ export default function App() {
 
   return <div className="app-shell">
     <aside className={menuOpen ? 'sidebar open' : 'sidebar'}>
-      <div className="brand"><div className="brand-mark">DG</div><div><b>DG Aprender</b><small>Aprender • Evoluir • Conquistar</small></div></div>
+      <div className="brand"><div className="brand-mark">AU</div><div><b>AURA Aprender</b><small>Aprender • Evoluir • Conquistar</small></div></div>
       <div className="role-label">PERFIL CONECTADO</div><div className="connected-user"><b>{user.name}</b><small>{roles.find(r=>r.value===user.role)?.label} • {user.email}</small></div>
       <div className="role-label">MENU</div>
       <nav>{nav.map(n=><button key={n.label} className={page===n.label?'nav-item selected':'nav-item'} onClick={()=>{setPage(n.label);setMenuOpen(false)}}><n.icon size={18}/>{n.label}<ChevronRight size={15}/></button>)}</nav>
@@ -100,13 +100,13 @@ export default function App() {
     </aside>
     <main className="main">
       <header className="topbar"><button className="mobile-menu" onClick={()=>setMenuOpen(!menuOpen)}><Menu/></button><div><span className="eyebrow">AMBIENTE EDUCACIONAL</span><h1>{page}</h1></div><button className="icon-button" aria-label="Notificações"><Bell/></button></header>
-      {page==='Início' && <><section className="welcome"><div><span className="pill">SEU ESPAÇO DE APRENDIZAGEM</span><h2>Olá, {user.name.split(' ')[0]}!<br/><em>Vamos aprender?</em></h2><p>Você está conectado ao DG Aprender com o perfil {roles.find(r=>r.value===user.role)?.label}.</p></div><div className="welcome-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="book-emoji">📘</div><Sparkles className="sparkle"/></div></section>
+      {page==='Início' && <><section className="welcome"><div><span className="pill">SEU ESPAÇO DE APRENDIZAGEM</span><h2>Olá, {user.name.split(' ')[0]}!<br/><em>Vamos aprender?</em></h2><p>Você está conectado ao AURA Aprender com o perfil {roles.find(r=>r.value===user.role)?.label}.</p></div><div className="welcome-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="book-emoji">📘</div><Sparkles className="sparkle"/></div></section>
       <div className="section-heading"><div><span className="eyebrow">PAINEL</span><h2>Seu ambiente</h2></div><span className="profile-chip">{roles.find(r=>r.value===user.role)?.label}</span></div>
-      <section className="cards"><article className="feature-card"><div className="card-icon blue"><ClipboardList/></div><h3>Atividades</h3><p>Consulte tarefas e acompanhe o que precisa ser feito.</p><button onClick={()=>setPage('Minhas atividades')}>Acessar <ChevronRight size={16}/></button></article><article className="feature-card"><div className="card-icon purple"><CalendarDays/></div><h3>Calendário</h3><p>Visualize datas importantes e organize sua rotina.</p><button onClick={()=>setPage('Calendário')}>Acessar <ChevronRight size={16}/></button></article><article className="feature-card"><div className="card-icon cyan"><Bot/></div><h3>DG IA</h3><p>Assistente de apoio aos estudos, com orientação educacional.</p><button onClick={()=>setPage('DG IA')}>Conversar <ChevronRight size={16}/></button></article></section></>}
+      <section className="cards"><article className="feature-card"><div className="card-icon blue"><ClipboardList/></div><h3>Atividades</h3><p>Consulte tarefas e acompanhe o que precisa ser feito.</p><button onClick={()=>setPage('Minhas atividades')}>Acessar <ChevronRight size={16}/></button></article><article className="feature-card"><div className="card-icon purple"><CalendarDays/></div><h3>Calendário</h3><p>Visualize datas importantes e organize sua rotina.</p><button onClick={()=>setPage('Calendário')}>Acessar <ChevronRight size={16}/></button></article><article className="feature-card"><div className="card-icon cyan"><Bot/></div><h3>AURA IA</h3><p>Assistente de apoio aos estudos, com orientação educacional.</p><button onClick={()=>setPage('AURA IA')}>Conversar <ChevronRight size={16}/></button></article></section></>}
       {page==='Minhas atividades' && <section className="panel"><span className="eyebrow">ORGANIZAÇÃO</span><h2>Minhas atividades</h2><p className="muted">As atividades da sua turma aparecerão aqui quando os dados escolares forem cadastrados no servidor.</p><div className="empty-state"><ClipboardList size={34}/><b>Nenhuma atividade cadastrada</b><span>Este espaço está pronto para receber atividades.</span></div></section>}
       {page==='Calendário' && <section className="panel"><span className="eyebrow">PLANEJAMENTO</span><h2>Calendário escolar</h2><div className="empty-state"><CalendarDays size={34}/><b>Calendário aguardando configuração</b><span>Datas e eventos serão exibidos após serem cadastrados.</span></div></section>}
-      {page==='DG IA' && <section className="panel ai-panel"><div className="ai-title"><div className="card-icon purple"><Bot/></div><div><span className="eyebrow">ASSISTENTE EDUCACIONAL</span><h2>DG IA</h2></div><span className="status">Serviço não configurado</span></div><p className="muted">A autenticação está ativa, mas o serviço de IA precisa de uma integração própria no servidor.</p><div className="chat-log">{messages.length===0?<div className="empty-state"><Sparkles size={30}/><b>Como posso apoiar seus estudos?</b><span>Ex.: explique fotossíntese de um jeito simples.</span></div>:messages.map((m,i)=><div className="chat-message" key={i}><b>Você</b><p>{m}</p><small>Mensagem local — IA ainda não conectada.</small></div>)}</div><div className="chat-input"><input value={question} onChange={e=>setQuestion(e.target.value)} onKeyDown={e=>e.key==='Enter'&&send()} placeholder="Digite sua pergunta..."/><button onClick={send} aria-label="Enviar"><Send size={18}/></button></div></section>}
-      <footer>DG Aprender <span>•</span> Plataforma em desenvolvimento</footer>
+      {page==='AURA IA' && <section className="panel ai-panel"><div className="ai-title"><div className="card-icon purple"><Bot/></div><div><span className="eyebrow">ASSISTENTE EDUCACIONAL</span><h2>AURA IA</h2></div><span className="status">Serviço não configurado</span></div><p className="muted">A autenticação está ativa, mas o serviço de IA precisa de uma integração própria no servidor.</p><div className="chat-log">{messages.length===0?<div className="empty-state"><Sparkles size={30}/><b>Como posso apoiar seus estudos?</b><span>Ex.: explique fotossíntese de um jeito simples.</span></div>:messages.map((m,i)=><div className="chat-message" key={i}><b>Você</b><p>{m}</p><small>Mensagem local — IA ainda não conectada.</small></div>)}</div><div className="chat-input"><input value={question} onChange={e=>setQuestion(e.target.value)} onKeyDown={e=>e.key==='Enter'&&send()} placeholder="Digite sua pergunta..."/><button onClick={send} aria-label="Enviar"><Send size={18}/></button></div></section>}
+      <footer>AURA Aprender <span>•</span> Plataforma em desenvolvimento</footer>
     </main>
   </div>;
 }
