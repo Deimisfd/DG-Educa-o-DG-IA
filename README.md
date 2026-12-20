@@ -27,7 +27,7 @@ O backend autentica usando o identificador cadastrado (`loginIdentifier`), o per
 
 **[Baixar Aura Script para Android (APK)](https://raw.githubusercontent.com/Deimisfd/DG-Educa-o-DG-IA/main/public/download/Aura-Script.apk)**
 
-O workflow do GitHub Actions valida o projeto e tenta gerar um APK Android de depuração, publicado em `public/download/Aura-Script.apk`. Consulte [GitHub Actions](https://github.com/Deimisfd/DG-Educa-o-DG-IA/actions) para verificar o resultado da execução mais recente. APK de depuração não é versão assinada para distribuição na Google Play.
+O workflow do GitHub Actions valida o projeto e tenta gerar um APK Android de depuração, publicado em `public/download/Aura-Script.apk`. O aplicativo consulta `public/version.json` ao iniciar; se a versão remota for superior à versão instalada, redireciona para a página deste repositório no GitHub. Se estiver sem internet, continua abrindo normalmente. Para cada nova versão, atualize a versão no aplicativo e no arquivo `public/version.json`. Consulte [GitHub Actions](https://github.com/Deimisfd/DG-Educa-o-DG-IA/actions) para verificar o resultado da execução mais recente. APK de depuração não é versão assinada para distribuição na Google Play.
 
 ## Funcionalidades presentes no código
 
