@@ -41,6 +41,7 @@ const brazilianStates = ([
 const nav = [
   { label: 'Início', icon: Home },
   { label: 'Minhas atividades', icon: ClipboardList },
+  { label: 'Boletim', icon: BookOpen },
   { label: 'Calendário', icon: CalendarDays },
   { label: 'AURA IA', icon: Bot },
   { label: 'Plataformas', icon: Layers }
@@ -70,7 +71,9 @@ const educationalPlatforms = [
   { name: 'SFA Redações', area: 'Ferramenta de redação', audience: 'Conforme liberação da rede' },
   { name: 'SFA Provas', area: 'Ferramenta de avaliações', audience: 'Conforme liberação da rede' },
   { name: 'SFA Tarefas', area: 'Ferramenta de atividades', audience: 'Conforme liberação da rede' },
-  { name: 'CMSP — Centro de Mídias', area: 'Canais e salas de aula virtuais', audience: 'Conforme perfil e turma' }
+  { name: 'CMSP — Centro de Mídias', area: 'Canais e salas de aula virtuais', audience: 'Conforme perfil e turma' },
+  { name: 'Apoio Presencial e Digital', area: 'Conteúdos e orientações complementares', audience: 'Conforme organização da escola' },
+  { name: 'Boletim Escolar', area: 'Consulta de notas, médias e resultados', audience: 'Conforme dados liberados pela escola' }
 ];
 
 const runtimeConfig = (window as any).__AURA_CONFIG__;
@@ -107,6 +110,12 @@ export default function App() {
   const [question, setQuestion] = useState('');
   const [messages, setMessages] = useState<string[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activities, setActivities] = useState<any[]>([]);
+  const [grades, setGrades] = useState<any[]>([]);
+  const [schoolEvents, setSchoolEvents] = useState<any[]>([]);
+  const [schoolLoading, setSchoolLoading] = useState(false);
+  const [schoolError, setSchoolError] = useState('');
+  const [platformSearch, setPlatformSearch] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -126,6 +135,31 @@ export default function App() {
     void checkForUpdate();
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    if (!user || !token || !API_URL) return;
+    if (!['Minhas atividades', 'Boletim', 'Calendário'].includes(page)) return;
+    let active = true;
+    setSchoolLoading(true);
+    setSchoolError('');
+    const headers = { Authorization: 'Bearer ' + token };
+    const requests: Promise<void>[] = [];
+    if (page === 'Minhas atividades') {
+      requests.push(fetch(API_URL + '/api/school/activities', { headers })
+        .then(async response => { const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.error || 'Não foi possível carregar as atividades.'); if (active) setActivities(Array.isArray(data.activities) ? data.activities : []); }));
+    }
+    if (page === 'Boletim' && user.role === 'STUDENT') {
+      requests.push(fetch(API_URL + '/api/school/students/' + encodeURIComponent(user.id) + '/grades', { headers })
+        .then(async response => { const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.error || 'Não foi possível carregar o boletim.'); if (active) setGrades(Array.isArray(data.grades) ? data.grades : []); }));
+    }
+    if (page === 'Calendário') {
+      requests.push(fetch(API_URL + '/api/school/calendar', { headers })
+        .then(async response => { const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.error || 'Não foi possível carregar o calendário.'); if (active) setSchoolEvents(Array.isArray(data.events) ? data.events : []); }));
+    }
+    Promise.all(requests).catch(error => { if (active) setSchoolError(error instanceof Error ? error.message : 'Falha ao consultar os dados escolares.'); })
+      .finally(() => { if (active) setSchoolLoading(false); });
+    return () => { active = false; };
+  }, [page, user, token]);
 
   useEffect(() => {
     if (!token || !API_URL) return;
@@ -218,12 +252,13 @@ export default function App() {
       {page==='Início' && <><section className="welcome"><div><span className="pill">SEU ESPAÇO DE APRENDIZAGEM</span><h2>Olá, {user.name.split(' ')[0]}!<br/><em>Vamos aprender?</em></h2><p>Você está conectado ao Aura Script com o perfil {roles.find(r=>r.value===user.role)?.label}.</p></div><div className="welcome-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="book-emoji">📘</div><Sparkles className="sparkle"/></div></section>
       <div className="section-heading"><div><span className="eyebrow">PAINEL</span><h2>Seu ambiente</h2></div><span className="profile-chip">{roles.find(r=>r.value===user.role)?.label}</span></div>
       <section className="cards"><article className="feature-card"><div className="card-icon blue"><ClipboardList/></div><h3>Atividades</h3><p>Consulte tarefas e acompanhe o que precisa ser feito.</p><button onClick={()=>setPage('Minhas atividades')}>Acessar <ChevronRight size={16}/></button></article><article className="feature-card"><div className="card-icon purple"><CalendarDays/></div><h3>Calendário</h3><p>Visualize datas importantes e organize sua rotina.</p><button onClick={()=>setPage('Calendário')}>Acessar <ChevronRight size={16}/></button></article><article className="feature-card"><div className="card-icon cyan"><Bot/></div><h3>AURA IA</h3><p>Assistente de apoio aos estudos, com orientação educacional.</p><button onClick={()=>setPage('AURA IA')}>Conversar <ChevronRight size={16}/></button></article></section></>}
-      {page==='Minhas atividades' && <section className="panel"><span className="eyebrow">ORGANIZAÇÃO</span><h2>Minhas atividades</h2><p className="muted">As atividades da sua turma aparecerão aqui quando os dados escolares forem cadastrados no servidor.</p><div className="empty-state"><ClipboardList size={34}/><b>Nenhuma atividade cadastrada</b><span>Este espaço está pronto para receber atividades.</span></div></section>}
-      {page==='Calendário' && <section className="panel"><span className="eyebrow">PLANEJAMENTO</span><h2>Calendário escolar</h2><div className="empty-state"><CalendarDays size={34}/><b>Calendário aguardando configuração</b><span>Datas e eventos serão exibidos após serem cadastrados.</span></div></section>}
+      {page==='Minhas atividades' && <section className="panel"><span className="eyebrow">ORGANIZAÇÃO ESCOLAR</span><h2>Minhas atividades</h2><p className="muted">Atividades publicadas para suas turmas, quando disponibilizadas pela escola.</p>{schoolLoading && <p className="muted">Carregando atividades...</p>}{schoolError && <div className="auth-error" role="alert">{schoolError}</div>}{activities.length===0 && !schoolLoading ? <div className="empty-state"><ClipboardList size={34}/><b>Nenhuma atividade disponível</b><span>As atividades aparecerão aqui quando forem publicadas e vinculadas à sua turma.</span></div> : <div className="school-list">{activities.map((activity:any)=><article className="school-item" key={activity.id}><div><b>{activity.title}</b><p>{activity.description}</p><small>{activity.dueAt ? 'Prazo: '+new Date(activity.dueAt).toLocaleString('pt-BR') : 'Sem prazo informado'} • {activity.status==='PUBLISHED'?'Publicada':activity.status}</small></div><button onClick={()=>{setQuestion('Ajude-me a entender e resolver esta atividade: '+activity.title+' — '+activity.description);setPage('AURA IA')}}>Estudar atividade</button></article>)}</div>}<p className="platforms-note">O Aura Script organiza as atividades recebidas do servidor. A entrega e a conclusão dentro de plataformas externas continuam nos respectivos ambientes oficiais.</p></section>}
+      {page==='Boletim' && <section className="panel"><span className="eyebrow">ACOMPANHAMENTO ESCOLAR</span><h2>Boletim</h2><p className="muted">Notas lançadas pela escola e disponibilizadas ao Aura Script.</p>{user.role!=='STUDENT' ? <div className="empty-state"><BookOpen size={34}/><b>Consulta individual</b><span>O boletim individual do estudante poderá ser consultado quando houver vínculo e permissão institucional.</span></div> : <>{schoolLoading && <p className="muted">Carregando boletim...</p>}{schoolError && <div className="auth-error" role="alert">{schoolError}</div>}{grades.length===0 && !schoolLoading ? <div className="empty-state"><BookOpen size={34}/><b>Nenhuma nota disponível</b><span>As notas aparecerão quando forem registradas e liberadas pela instituição.</span></div> : <div className="school-list">{grades.map((grade:any)=><article className="school-item" key={grade.id}><div><b>{grade.subject}</b><p>Nota: {String(grade.value)}</p><small>{new Date(grade.createdAt).toLocaleDateString('pt-BR')}{grade.note?' • '+grade.note:''}</small></div></article>)}</div>}</>}</section>}
+      {page==='Calendário' && <section className="panel"><span className="eyebrow">PLANEJAMENTO</span><h2>Calendário escolar</h2>{schoolLoading && <p className="muted">Carregando calendário...</p>}{schoolError && <div className="auth-error" role="alert">{schoolError}</div>}{schoolEvents.length===0 && !schoolLoading ? <div className="empty-state"><CalendarDays size={34}/><b>Nenhum evento cadastrado</b><span>Eventos escolares aparecerão aqui quando forem publicados.</span></div> : <div className="school-list">{schoolEvents.map((event:any)=><article className="school-item" key={event.id}><div><b>{event.title}</b><p>{event.description || 'Evento escolar'}</p><small>{new Date(event.startsAt).toLocaleString('pt-BR')}{event.endsAt?' até '+new Date(event.endsAt).toLocaleString('pt-BR'):''}</small></div></article>)}</div>}</section>}
       {page==='Plataformas' && <section className="panel platforms-panel">
         <div className="platforms-heading"><div><span className="eyebrow">ECOSSISTEMA EDUCACIONAL</span><h2>Plataformas da rede estadual</h2><p className="muted">Catálogo de ferramentas identificadas nos materiais oficiais da Secretaria da Educação de São Paulo. A disponibilidade depende da série, turma, perfil e elegibilidade.</p></div></div>
         <a className="official-portal-button" href={officialPortal} target="_blank" rel="noreferrer"><ExternalLink size={17}/> Abrir Sala do Futuro oficial</a>
-        <div className="platform-grid">{educationalPlatforms.map(platform=><a className="platform-card" key={platform.name} href={officialPortal} target="_blank" rel="noreferrer"><div className="platform-card-icon"><Layers size={18}/></div><h3>{platform.name}</h3><p>{platform.area}</p><small>{platform.audience}</small><span className="platform-access">Abrir Sala do Futuro oficial <ExternalLink size={12}/></span></a>)}</div>
+        <label className="platform-search-label">Buscar plataforma<input value={platformSearch} onChange={e=>setPlatformSearch(e.target.value)} placeholder="Digite o nome da plataforma..." /></label><div className="platform-grid">{educationalPlatforms.filter(platform=>(platform.name+' '+platform.area+' '+platform.audience).toLocaleLowerCase('pt-BR').includes(platformSearch.toLocaleLowerCase('pt-BR'))).map(platform=><a className="platform-card" key={platform.name} href={officialPortal} target="_blank" rel="noreferrer"><div className="platform-card-icon"><Layers size={18}/></div><h3>{platform.name}</h3><p>{platform.area}</p><small>{platform.audience}</small><span className="platform-access">Consultar acesso oficial <ExternalLink size={12}/></span></a>)}</div>
         <p className="platforms-note">O Aura Script organiza os atalhos e as informações. O acesso às contas, atividades e dados continua sendo realizado no ambiente oficial da Secretaria. Não há integração direta com os sistemas internos nem sincronização automática de notas ou presença nesta versão.</p>
       </section>}
       {page==='AURA IA' && <section className="panel ai-panel"><div className="ai-title"><div className="card-icon purple"><Bot/></div><div><span className="eyebrow">ASSISTENTE EDUCACIONAL</span><h2>AURA IA</h2></div><span className="status">Serviço não configurado</span></div><p className="muted">A autenticação está ativa, mas o serviço de IA precisa de uma integração própria no servidor.</p><div className="chat-log">{messages.length===0?<div className="empty-state"><Sparkles size={30}/><b>Como posso apoiar seus estudos?</b><span>Ex.: explique fotossíntese de um jeito simples.</span></div>:messages.map((m,i)=><div className="chat-message" key={i}><b>Você</b><p>{m}</p><small>Mensagem local — IA ainda não conectada.</small></div>)}</div><div className="chat-input"><input value={question} onChange={e=>setQuestion(e.target.value)} onKeyDown={e=>e.key==='Enter'&&send()} placeholder="Digite sua pergunta..."/><button onClick={send} aria-label="Enviar"><Send size={18}/></button></div></section>}
