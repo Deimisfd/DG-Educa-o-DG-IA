@@ -93,9 +93,3 @@ jobs:
           done
           echo "Falha ao publicar o APK após cinco tentativas."
           exit 1
-                echo "Não foi possível publicar após três tentativas."
-                exit 1
-              fi
-              sleep 2
-            done
-          fi
