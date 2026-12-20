@@ -73,8 +73,8 @@ jobs:
           test -s public/download/Aura-Script.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          rm -f public/download/DG-Aprender.apk public/download/Script-DG.apk
-          git add -A public/download/Aura-Script.apk public/download/DG-Aprender.apk public/download/Script-DG.apk
+          rm -f public/download/AURA-Aprender.apk public/download/DG-Aprender.apk public/download/Script-DG.apk
+          git add -A public/download/
           if git diff --cached --quiet; then
             echo "O APK gerado não apresentou alterações para publicar."
           else
